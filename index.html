@@ -1,0 +1,3672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ColorCraft ERP — Paint Shop Management Software</title>
+<style>
+/* =========================================================
+   COLORCRAFT ERP - PAINT SHOP MANAGEMENT SOFTWARE
+   Single-file application with embedded CSS & JS
+   ========================================================= */
+
+/* ---------- CSS VARIABLES (Theme) ---------- */
+:root{
+  --bg:#f4f6fb;
+  --surface:#ffffff;
+  --surface-2:#f9fafc;
+  --text:#1f2937;
+  --text-muted:#6b7280;
+  --border:#e5e7eb;
+  --primary:#ff5a5f;
+  --primary-2:#ff8a5b;
+  --secondary:#4cc9f0;
+  --accent:#7b2cbf;
+  --yellow:#ffd166;
+  --green:#06d6a0;
+  --blue:#118ab2;
+  --pink:#ef476f;
+  --shadow:0 10px 30px rgba(31,41,55,.08);
+  --shadow-lg:0 20px 50px rgba(31,41,55,.15);
+  --radius:16px;
+  --radius-sm:10px;
+  --radius-lg:24px;
+  --grad-primary:linear-gradient(135deg,#ff5a5f 0%,#ff8a5b 100%);
+  --grad-secondary:linear-gradient(135deg,#4cc9f0 0%,#4361ee 100%);
+  --grad-accent:linear-gradient(135deg,#7b2cbf 0%,#c77dff 100%);
+  --grad-success:linear-gradient(135deg,#06d6a0 0%,#0ead8c 100%);
+  --grad-warn:linear-gradient(135deg,#ffd166 0%,#ffb347 100%);
+  --grad-pink:linear-gradient(135deg,#ef476f 0%,#f78da7 100%);
+  --sidebar-bg:linear-gradient(180deg,#2b2d42 0%,#3a0ca3 100%);
+  --sidebar-text:#e9ecef;
+}
+[data-theme="dark"]{
+  --bg:#0f172a;
+  --surface:#1e293b;
+  --surface-2:#273449;
+  --text:#f1f5f9;
+  --text-muted:#94a3b8;
+  --border:#334155;
+  --shadow:0 10px 30px rgba(0,0,0,.4);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.5);
+  --sidebar-bg:linear-gradient(180deg,#0b1020 0%,#1e1b4b 100%);
+}
+
+/* ---------- RESET ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI','Poppins',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow:hidden;
+  transition:background .3s,color .3s;
+}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:inherit;outline:none}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--primary),var(--accent));border-radius:10px}
+
+/* ---------- LAYOUT ---------- */
+.app{display:flex;height:100vh;width:100vw}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar{
+  width:260px;
+  background:var(--sidebar-bg);
+  color:var(--sidebar-text);
+  display:flex;flex-direction:column;
+  padding:18px 14px;
+  box-shadow:4px 0 20px rgba(0,0,0,.15);
+  transition:width .3s;
+  position:relative;
+  z-index:10;
+}
+.sidebar.collapsed{width:72px}
+.sidebar.collapsed .brand span,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .nav-item span,
+.sidebar.collapsed .nav-section-title{display:none}
+.sidebar.collapsed .nav-item{justify-content:center;padding:12px}
+
+.brand{
+  display:flex;align-items:center;gap:10px;
+  padding:6px 8px 16px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  margin-bottom:14px;
+}
+.brand-logo{
+  width:42px;height:42px;border-radius:12px;
+  background:var(--grad-primary);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;box-shadow:0 6px 16px rgba(255,90,95,.4);
+  position:relative;overflow:hidden;
+}
+.brand-logo::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.4),transparent 50%);
+}
+.brand span{font-weight:700;font-size:17px;letter-spacing:.3px}
+.brand small{display:block;font-size:10px;opacity:.7;font-weight:400}
+
+.nav-section-title{
+  font-size:10px;text-transform:uppercase;letter-spacing:1.5px;
+  color:rgba(255,255,255,.4);padding:14px 10px 6px;font-weight:600;
+}
+.nav{flex:1;overflow-y:auto;padding-right:4px}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 12px;margin:3px 0;
+  border-radius:12px;cursor:pointer;
+  color:rgba(255,255,255,.75);
+  transition:all .2s;
+  font-size:14px;font-weight:500;
+  position:relative;
+}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(2px)}
+.nav-item.active{
+  background:var(--grad-primary);
+  color:#fff;
+  box-shadow:0 8px 20px rgba(255,90,95,.35);
+}
+.nav-item i{font-size:18px;width:22px;text-align:center}
+
+.sidebar-footer{
+  padding-top:12px;border-top:1px solid rgba(255,255,255,.1);
+  font-size:12px;color:rgba(255,255,255,.5);text-align:center;
+}
+
+/* ---------- MAIN ---------- */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.topbar{
+  height:64px;background:var(--surface);
+  display:flex;align-items:center;gap:14px;
+  padding:0 22px;
+  border-bottom:1px solid var(--border);
+  box-shadow:0 2px 10px rgba(0,0,0,.03);
+}
+.topbar .toggle{
+  width:40px;height:40px;border-radius:10px;
+  background:var(--surface-2);display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:var(--text);transition:.2s;
+}
+.topbar .toggle:hover{background:var(--grad-primary);color:#fff}
+.search-box{
+  flex:1;max-width:500px;position:relative;
+}
+.search-box input{
+  width:100%;padding:10px 14px 10px 40px;
+  border-radius:12px;border:1px solid var(--border);
+  background:var(--surface-2);color:var(--text);font-size:14px;
+  transition:.2s;
+}
+.search-box input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,90,95,.15)}
+.search-box i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted)}
+.topbar-actions{margin-left:auto;display:flex;gap:10px;align-items:center}
+.icon-btn{
+  width:40px;height:40px;border-radius:10px;
+  background:var(--surface-2);display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--text);transition:.2s;position:relative;
+}
+.icon-btn:hover{background:var(--grad-primary);color:#fff;transform:translateY(-2px)}
+.icon-btn .badge{
+  position:absolute;top:-4px;right:-4px;
+  background:var(--pink);color:#fff;font-size:10px;
+  min-width:18px;height:18px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;padding:0 4px;
+  font-weight:700;
+}
+.user-chip{
+  display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;
+  background:var(--surface-2);border-radius:30px;cursor:pointer;
+}
+.user-chip .avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--grad-accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;
+}
+.user-chip .name{font-size:13px;font-weight:600}
+
+/* ---------- CONTENT ---------- */
+.content{flex:1;overflow-y:auto;padding:22px;position:relative}
+.page{display:none;animation:fadeIn .4s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.page-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:22px;flex-wrap:wrap;gap:12px;
+}
+.page-title{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.page-title small{display:block;font-size:13px;color:var(--text-muted);font-weight:400;margin-top:2px}
+.page-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- BUTTONS ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:12px;
+  font-size:14px;font-weight:600;
+  transition:all .2s;
+  background:var(--surface-2);color:var(--text);
+  border:1px solid var(--border);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn-primary{background:var(--grad-primary);color:#fff;border:none;box-shadow:0 6px 16px rgba(255,90,95,.3)}
+.btn-primary:hover{box-shadow:0 10px 24px rgba(255,90,95,.45)}
+.btn-secondary{background:var(--grad-secondary);color:#fff;border:none}
+.btn-accent{background:var(--grad-accent);color:#fff;border:none}
+.btn-success{background:var(--grad-success);color:#fff;border:none}
+.btn-warn{background:var(--grad-warn);color:#3a2a00;border:none}
+.btn-danger{background:var(--grad-pink);color:#fff;border:none}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.btn-lg{padding:14px 24px;font-size:15px}
+.btn-icon{width:36px;height:36px;padding:0;justify-content:center;border-radius:10px}
+
+/* ---------- CARDS ---------- */
+.card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  transition:.3s;
+}
+.card:hover{box-shadow:var(--shadow-lg)}
+.card-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);
+}
+.card-title{font-size:16px;font-weight:700}
+
+/* ---------- STAT CARDS ---------- */
+.stats-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;margin-bottom:22px;
+}
+.stat-card{
+  background:var(--surface);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+  border:1px solid var(--border);
+  transition:.3s;
+}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.stat-card::before{
+  content:"";position:absolute;top:-30px;right:-30px;
+  width:120px;height:120px;border-radius:50%;
+  opacity:.12;
+}
+.stat-card.red::before{background:var(--primary)}
+.stat-card.blue::before{background:var(--secondary)}
+.stat-card.purple::before{background:var(--accent)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.yellow::before{background:var(--yellow)}
+.stat-card.pink::before{background:var(--pink)}
+
+.stat-icon{
+  width:52px;height:52px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;color:#fff;margin-bottom:12px;
+  box-shadow:0 6px 16px rgba(0,0,0,.15);
+}
+.stat-icon.red{background:var(--grad-primary)}
+.stat-icon.blue{background:var(--grad-secondary)}
+.stat-icon.purple{background:var(--grad-accent)}
+.stat-icon.green{background:var(--grad-success)}
+.stat-icon.yellow{background:var(--grad-warn);color:#3a2a00}
+.stat-icon.pink{background:var(--grad-pink)}
+.stat-label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.stat-value{font-size:26px;font-weight:800;margin-top:4px;letter-spacing:-.5px}
+.stat-change{font-size:12px;margin-top:6px;font-weight:600}
+.stat-change.up{color:var(--green)}
+.stat-change.down{color:var(--pink)}
+
+/* ---------- GRID LAYOUTS ---------- */
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+/* ---------- FORMS ---------- */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.form-control{
+  padding:11px 14px;border-radius:10px;
+  border:1.5px solid var(--border);
+  background:var(--surface-2);color:var(--text);
+  font-size:14px;transition:.2s;
+}
+.form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,90,95,.15);background:var(--surface)}
+textarea.form-control{min-height:80px;resize:vertical}
+.form-row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- TABLES ---------- */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead{background:var(--surface-2)}
+th{
+  text-align:left;padding:14px 16px;font-weight:700;font-size:12px;
+  text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);
+  border-bottom:2px solid var(--border);
+}
+td{padding:12px 16px;border-bottom:1px solid var(--border)}
+tbody tr{transition:.2s}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:none}
+
+/* ---------- BADGES ---------- */
+.badge{
+  display:inline-block;padding:4px 10px;border-radius:20px;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;
+}
+.badge-success{background:rgba(6,214,160,.15);color:#059669}
+.badge-danger{background:rgba(239,71,111,.15);color:#dc2626}
+.badge-warn{background:rgba(255,209,102,.25);color:#a16207}
+.badge-info{background:rgba(76,201,240,.15);color:#0284c7}
+.badge-purple{background:rgba(123,44,191,.15);color:#7b2cbf}
+
+/* ---------- MODAL ---------- */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.6);
+  display:none;align-items:center;justify-content:center;
+  z-index:1000;padding:20px;backdrop-filter:blur(4px);
+}
+.modal-overlay.show{display:flex;animation:fadeIn .2s}
+.modal{
+  background:var(--surface);border-radius:var(--radius-lg);
+  width:100%;max-width:600px;max-height:90vh;overflow-y:auto;
+  box-shadow:var(--shadow-lg);animation:slideUp .3s;
+}
+.modal.lg{max-width:900px}
+.modal.xl{max-width:1100px}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{
+  padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-size:18px;font-weight:700}
+.modal-body{padding:22px 24px}
+.modal-footer{
+  padding:16px 24px;border-top:1px solid var(--border);
+  display:flex;gap:10px;justify-content:flex-end;
+}
+.close-btn{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--surface-2);display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:var(--text);transition:.2s;
+}
+.close-btn:hover{background:var(--grad-pink);color:#fff}
+
+/* ---------- TOAST ---------- */
+.toast-container{
+  position:fixed;top:80px;right:20px;z-index:2000;
+  display:flex;flex-direction:column;gap:10px;
+}
+.toast{
+  background:var(--surface);border-radius:12px;padding:14px 18px;
+  box-shadow:var(--shadow-lg);min-width:280px;
+  display:flex;align-items:center;gap:12px;
+  border-left:4px solid var(--primary);
+  animation:slideIn .3s;
+}
+.toast.success{border-left-color:var(--green)}
+.toast.error{border-left-color:var(--pink)}
+.toast.warn{border-left-color:var(--yellow)}
+.toast.info{border-left-color:var(--secondary)}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast-icon{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:16px;flex-shrink:0;
+}
+.toast.success .toast-icon{background:var(--grad-success)}
+.toast.error .toast-icon{background:var(--grad-pink)}
+.toast.warn .toast-icon{background:var(--grad-warn);color:#3a2a00}
+.toast.info .toast-icon{background:var(--grad-secondary)}
+.toast-msg{flex:1;font-size:14px;font-weight:500}
+
+/* ---------- POS ---------- */
+.pos-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;height:calc(100vh - 140px)}
+.pos-products{overflow-y:auto;padding-right:6px}
+.pos-cart{
+  background:var(--surface);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;border:1px solid var(--border);
+}
+.product-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+  gap:12px;
+}
+.product-card{
+  background:var(--surface);border-radius:var(--radius);
+  padding:14px;box-shadow:var(--shadow);
+  border:2px solid var(--border);
+  cursor:pointer;transition:.2s;
+  position:relative;overflow:hidden;
+}
+.product-card:hover{transform:translateY(-4px);border-color:var(--primary);box-shadow:var(--shadow-lg)}
+.product-card .swatch{
+  height:80px;border-radius:12px;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;color:rgba(255,255,255,.8);
+  position:relative;overflow:hidden;
+}
+.product-card .swatch::after{
+  content:"";position:absolute;top:-20px;right:-20px;
+  width:60px;height:60px;border-radius:50%;
+  background:rgba(255,255,255,.2);
+}
+.product-card .name{font-weight:700;font-size:13px;margin-bottom:4px}
+.product-card .meta{font-size:11px;color:var(--text-muted);margin-bottom:6px}
+.product-card .price{font-weight:800;color:var(--primary);font-size:15px}
+.product-card .stock{
+  position:absolute;top:8px;right:8px;
+  background:rgba(0,0,0,.6);color:#fff;
+  padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;
+}
+.product-card.low-stock{border-color:var(--yellow)}
+.product-card.out-stock{opacity:.6;pointer-events:none}
+
+.cart-items{flex:1;overflow-y:auto;margin:10px 0}
+.cart-item{
+  display:grid;grid-template-columns:1fr auto auto;gap:10px;
+  padding:10px;border-radius:10px;background:var(--surface-2);
+  margin-bottom:8px;align-items:center;
+}
+.cart-item .ci-name{font-weight:600;font-size:13px}
+.cart-item .ci-meta{font-size:11px;color:var(--text-muted)}
+.qty-ctrl{display:flex;align-items:center;gap:4px}
+.qty-ctrl button{
+  width:26px;height:26px;border-radius:6px;
+  background:var(--surface);border:1px solid var(--border);
+  font-weight:700;color:var(--text);
+}
+.qty-ctrl button:hover{background:var(--primary);color:#fff}
+.qty-ctrl input{
+  width:40px;text-align:center;padding:4px;
+  border:1px solid var(--border);border-radius:6px;
+  background:var(--surface);color:var(--text);
+}
+.cart-item .ci-total{font-weight:700;color:var(--primary)}
+.cart-summary{border-top:2px dashed var(--border);padding-top:12px}
+.cart-row{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}
+.cart-row.total{font-size:20px;font-weight:800;color:var(--primary);padding-top:8px;border-top:1px solid var(--border);margin-top:6px}
+
+/* ---------- PAINT SWATCH ---------- */
+.shade-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:12px;
+}
+.shade-card{
+  background:var(--surface);border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  cursor:pointer;transition:.2s;
+}
+.shade-card:hover{transform:translateY(-4px) scale(1.02);box-shadow:var(--shadow-lg)}
+.shade-color{height:100px;position:relative}
+.shade-color::after{
+  content:"";position:absolute;bottom:-10px;left:20%;
+  width:60%;height:20px;
+  background:inherit;filter:blur(10px);opacity:.5;
+}
+.shade-info{padding:10px 12px}
+.shade-info .code{font-size:11px;color:var(--text-muted);font-weight:600}
+.shade-info .name{font-weight:700;font-size:13px;margin-top:2px}
+
+/* ---------- CHART PLACEHOLDER (CSS-based) ---------- */
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:200px;padding:10px 0}
+.chart-bar{
+  flex:1;background:var(--grad-primary);
+  border-radius:8px 8px 0 0;position:relative;
+  transition:.3s;min-height:10px;
+}
+.chart-bar:hover{background:var(--grad-accent)}
+.chart-bar .val{
+  position:absolute;top:-22px;left:50%;transform:translateX(-50%);
+  font-size:11px;font-weight:700;
+}
+.chart-bar .lbl{
+  position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);
+  font-size:10px;color:var(--text-muted);white-space:nowrap;
+}
+
+/* ---------- COLOR PICKER ---------- */
+.color-picker-wrap{
+  display:flex;gap:12px;align-items:center;
+}
+.color-preview{
+  width:60px;height:60px;border-radius:12px;
+  border:3px solid var(--surface-2);
+  box-shadow:var(--shadow);
+}
+input[type="color"]{
+  width:60px;height:60px;border:none;border-radius:12px;
+  cursor:pointer;background:transparent;
+}
+
+/* ---------- CALENDAR ---------- */
+.calendar{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day-name{text-align:center;font-size:11px;font-weight:700;color:var(--text-muted);padding:6px}
+.cal-day{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;font-size:13px;cursor:pointer;transition:.2s;
+  position:relative;
+}
+.cal-day:hover{background:var(--surface-2)}
+.cal-day.today{background:var(--grad-primary);color:#fff;font-weight:700}
+.cal-day.has-event::after{
+  content:"";position:absolute;bottom:4px;
+  width:5px;height:5px;border-radius:50%;background:var(--pink);
+}
+.cal-day.other-month{opacity:.3}
+
+/* ---------- CALCULATOR ---------- */
+.calc{background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.calc-display{
+  background:var(--surface-2);border-radius:12px;
+  padding:18px;text-align:right;font-size:28px;font-weight:700;
+  margin-bottom:12px;min-height:70px;word-break:break-all;
+}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-btn{
+  padding:16px;border-radius:10px;font-size:18px;font-weight:700;
+  background:var(--surface-2);color:var(--text);transition:.2s;
+}
+.calc-btn:hover{background:var(--primary);color:#fff}
+.calc-btn.op{background:var(--grad-secondary);color:#fff}
+.calc-btn.eq{background:var(--grad-primary);color:#fff;grid-column:span 2}
+.calc-btn.clr{background:var(--grad-pink);color:#fff}
+
+/* ---------- INVOICE ---------- */
+.invoice{
+  background:#fff;color:#1f2937;padding:30px;
+  border-radius:var(--radius);max-width:800px;margin:0 auto;
+  box-shadow:var(--shadow-lg);
+}
+.invoice-header{display:flex;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:3px solid #ff5a5f}
+.invoice-title{font-size:32px;font-weight:800;color:#ff5a5f}
+.invoice table{width:100%;margin:20px 0}
+.invoice th{background:#f3f4f6;color:#374151}
+.invoice td,.invoice th{padding:10px;border:1px solid #e5e7eb}
+.invoice-total{text-align:right;font-size:20px;font-weight:800;margin-top:16px}
+
+/* ---------- TINT FORMULA ---------- */
+.tint-card{
+  background:var(--surface);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);border:1px solid var(--border);
+}
+.tint-preview{
+  height:120px;border-radius:12px;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:18px;
+  box-shadow:inset 0 0 20px rgba(0,0,0,.1);
+}
+.tint-ingredients{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.tint-ing{display:flex;justify-content:space-between;padding:6px 10px;background:var(--surface-2);border-radius:8px;font-size:12px}
+
+/* ---------- EMPTY STATE ---------- */
+.empty{
+  text-align:center;padding:40px 20px;color:var(--text-muted);
+}
+.empty i{font-size:50px;margin-bottom:10px;opacity:.4}
+.empty h3{margin-bottom:6px;color:var(--text)}
+
+/* ---------- PAINT SPLASH DECORATION ---------- */
+.splash{
+  position:absolute;pointer-events:none;opacity:.08;
+  border-radius:50%;filter:blur(40px);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:900px){
+  .sidebar{position:fixed;left:-260px;height:100%;z-index:100;transition:.3s}
+  .sidebar.mobile-open{left:0}
+  .pos-layout{grid-template-columns:1fr;height:auto}
+  .stats-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+}
+
+/* ---------- PRINT ---------- */
+@media print{
+  .sidebar,.topbar,.page-actions,.no-print{display:none !important}
+  .content{padding:0;overflow:visible}
+  .main{overflow:visible}
+  body{background:#fff;overflow:visible}
+}
+
+/* ---------- UTILS ---------- */
+.text-center{text-align:center}
+.text-right{text-align:right}
+.mt-1{margin-top:8px}.mt-2{margin-top:16px}.mt-3{margin-top:24px}
+.mb-1{margin-bottom:8px}.mb-2{margin-bottom:16px}.mb-3{margin-bottom:24px}
+.flex{display:flex}.flex-center{display:flex;align-items:center;justify-content:center}
+.gap-1{gap:8px}.gap-2{gap:16px}
+.hidden{display:none !important}
+.w-100{width:100%}
+
+/* ---------- ACTIVITY LOG ---------- */
+.activity-item{
+  display:flex;gap:12px;padding:10px;border-radius:10px;
+  transition:.2s;
+}
+.activity-item:hover{background:var(--surface-2)}
+.activity-icon{
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;
+}
+.activity-text{flex:1;font-size:13px}
+.activity-time{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+/* ---------- QUICK ACTION GRID ---------- */
+.quick-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;
+}
+.quick-card{
+  background:var(--surface);border-radius:var(--radius);
+  padding:18px;text-align:center;cursor:pointer;
+  box-shadow:var(--shadow);border:2px solid transparent;
+  transition:.2s;
+}
+.quick-card:hover{transform:translateY(-4px);border-color:var(--primary)}
+.quick-card i{font-size:30px;margin-bottom:8px;display:block}
+.quick-card .label{font-size:13px;font-weight:600}
+
+/* ---------- TABS ---------- */
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:2px solid var(--border);flex-wrap:wrap}
+.tab{
+  padding:10px 16px;cursor:pointer;font-weight:600;font-size:13px;
+  color:var(--text-muted);border-bottom:3px solid transparent;
+  margin-bottom:-2px;transition:.2s;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+/* ---------- NOTIFICATION PANEL ---------- */
+.notif-panel{
+  position:fixed;top:70px;right:20px;width:360px;max-height:500px;
+  background:var(--surface);border-radius:var(--radius);
+  box-shadow:var(--shadow-lg);z-index:500;
+  display:none;overflow:hidden;
+  border:1px solid var(--border);
+}
+.notif-panel.show{display:block;animation:slideUp .2s}
+.notif-panel-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.notif-list{max-height:400px;overflow-y:auto}
+.notif-item{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;gap:10px;cursor:pointer;transition:.2s}
+.notif-item:hover{background:var(--surface-2)}
+.notif-item.unread{background:rgba(255,90,95,.05)}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);margin-top:6px;flex-shrink:0}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">🎨</div>
+      <div>
+        <span>ColorCraft</span>
+        <small>Paint Shop ERP</small>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <div class="nav-section-title">Main</div>
+      <div class="nav-item active" data-page="dashboard"><i>📊</i><span>Dashboard</span></div>
+      <div class="nav-item" data-page="pos"><i>🛒</i><span>POS Billing</span></div>
+
+      <div class="nav-section-title">Inventory</div>
+      <div class="nav-item" data-page="inventory"><i>📦</i><span>Inventory</span></div>
+      <div class="nav-item" data-page="products"><i>🎨</i><span>Paint Products</span></div>
+      <div class="nav-item" data-page="shades"><i>🌈</i><span>Shade Management</span></div>
+      <div class="nav-item" data-page="tinting"><i>🧪</i><span>Tinting Formula</span></div>
+
+      <div class="nav-section-title">People</div>
+      <div class="nav-item" data-page="customers"><i>👥</i><span>Customers</span></div>
+      <div class="nav-item" data-page="suppliers"><i>🚚</i><span>Suppliers</span></div>
+      <div class="nav-item" data-page="employees"><i>👔</i><span>Employees</span></div>
+
+      <div class="nav-section-title">Transactions</div>
+      <div class="nav-item" data-page="purchases"><i>📥</i><span>Purchases</span></div>
+      <div class="nav-item" data-page="sales"><i>📤</i><span>Sales</span></div>
+      <div class="nav-item" data-page="expenses"><i>💸</i><span>Expenses</span></div>
+
+      <div class="nav-section-title">Finance</div>
+      <div class="nav-item" data-page="ledger"><i>📒</i><span>Ledger</span></div>
+      <div class="nav-item" data-page="outstanding"><i>⏰</i><span>Outstanding</span></div>
+      <div class="nav-item" data-page="gst"><i>🧾</i><span>GST</span></div>
+      <div class="nav-item" data-page="pnl"><i>📈</i><span>Profit & Loss</span></div>
+      <div class="nav-item" data-page="reports"><i>📑</i><span>Reports</span></div>
+
+      <div class="nav-section-title">Tools</div>
+      <div class="nav-item" data-page="calculator"><i>🧮</i><span>Calculator</span></div>
+      <div class="nav-item" data-page="calendar"><i>📅</i><span>Calendar</span></div>
+      <div class="nav-item" data-page="barcode"><i>📱</i><span>Barcode / QR</span></div>
+      <div class="nav-item" data-page="reminders"><i>🔔</i><span>Reminders</span></div>
+      <div class="nav-item" data-page="activity"><i>📜</i><span>Activity Log</span></div>
+
+      <div class="nav-section-title">System</div>
+      <div class="nav-item" data-page="settings"><i>⚙️</i><span>Settings</span></div>
+      <div class="nav-item" data-page="backup"><i>💾</i><span>Backup / Restore</span></div>
+    </nav>
+
+    <div class="sidebar-footer">v1.0 · Made with 🎨</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <button class="toggle" id="toggleSidebar" title="Toggle Sidebar">☰</button>
+      <div class="search-box">
+        <i>🔍</i>
+        <input type="text" id="globalSearch" placeholder="Search products, customers, invoices..." />
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggle" title="Toggle Theme">🌙</button>
+        <button class="icon-btn" id="notifBtn" title="Notifications">
+          🔔<span class="badge" id="notifBadge">0</span>
+        </button>
+        <div class="user-chip" id="userChip">
+          <div class="avatar" id="userAvatar">A</div>
+          <div class="name" id="userName">Admin</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content" id="content">
+
+      <!-- ========== DASHBOARD ========== -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Dashboard
+              <small id="dashDate">Welcome back — here's what's happening today</small>
+            </div>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="UI.go('pos')">🛒 New Sale</button>
+            <button class="btn btn-secondary" onclick="UI.go('products')">➕ Add Product</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="dashStats"></div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📊 Sales (Last 7 Days)</div>
+              <span class="badge badge-info">Live</span>
+            </div>
+            <div class="chart-bars" id="salesChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🏆 Top Selling Products</div>
+            </div>
+            <div id="topProducts"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2 mt-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⚡ Quick Actions</div>
+            </div>
+            <div class="quick-grid">
+              <div class="quick-card" onclick="UI.go('pos')"><i style="color:var(--primary)">🛒</i><div class="label">New Sale</div></div>
+              <div class="quick-card" onclick="UI.go('purchases');Purchases.openForm()"><i style="color:var(--secondary)">📥</i><div class="label">New Purchase</div></div>
+              <div class="quick-card" onclick="UI.go('customers');Customers.openForm()"><i style="color:var(--accent)">👤</i><div class="label">Add Customer</div></div>
+              <div class="quick-card" onclick="UI.go('expenses');Expenses.openForm()"><i style="color:var(--pink)">💸</i><div class="label">Add Expense</div></div>
+              <div class="quick-card" onclick="UI.go('products');Products.openForm()"><i style="color:var(--green)">🎨</i><div class="label">Add Paint</div></div>
+              <div class="quick-card" onclick="UI.go('reports')"><i style="color:var(--yellow)">📑</i><div class="label">Reports</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📜 Recent Activity</div>
+              <button class="btn btn-sm" onclick="UI.go('activity')">View All</button>
+            </div>
+            <div id="recentActivity"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2 mt-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⚠️ Low Stock Alerts</div>
+            </div>
+            <div id="lowStockList"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">💰 Pending Payments</div>
+            </div>
+            <div id="pendingPayments"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== POS ========== -->
+      <section class="page" id="page-pos">
+        <div class="page-header">
+          <div class="page-title">POS Billing <small>Fast & easy billing for your paint shop</small></div>
+          <div class="page-actions">
+            <button class="btn" onclick="POS.clearCart()">🗑️ Clear</button>
+            <button class="btn btn-success btn-lg" onclick="POS.checkout()">💳 Checkout</button>
+          </div>
+        </div>
+
+        <div class="pos-layout">
+          <div class="pos-products">
+            <div class="card mb-2">
+              <div class="form-row">
+                <div class="form-group" style="flex:1">
+                  <input type="text" class="form-control" id="posSearch" placeholder="🔍 Search products by name or barcode..." oninput="POS.renderProducts()">
+                </div>
+                <div class="form-group" style="min-width:160px">
+                  <select class="form-control" id="posCategory" onchange="POS.renderProducts()">
+                    <option value="">All Categories</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="product-grid" id="posProductGrid"></div>
+          </div>
+
+          <div class="pos-cart">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3>🛒 Current Bill</h3>
+              <span class="badge badge-purple" id="invoiceNo">INV-0001</span>
+            </div>
+            <div class="form-group mt-1">
+              <select class="form-control" id="posCustomer">
+                <option value="">Walk-in Customer</option>
+              </select>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-summary">
+              <div class="cart-row"><span>Subtotal</span><span id="cartSubtotal">₹0.00</span></div>
+              <div class="cart-row">
+                <span>Discount</span>
+                <span>
+                  <input type="number" id="cartDiscount" value="0" min="0" style="width:70px;padding:4px;border:1px solid var(--border);border-radius:6px;text-align:right" oninput="POS.updateTotals()">
+                </span>
+              </div>
+              <div class="cart-row"><span>GST (<span id="gstRate">18</span>%)</span><span id="cartTax">₹0.00</span></div>
+              <div class="cart-row total"><span>Total</span><span id="cartTotal">₹0.00</span></div>
+            </div>
+            <div class="form-row mt-2">
+              <select class="form-control" id="posPayment" style="flex:1">
+                <option value="Cash">💵 Cash</option>
+                <option value="Card">💳 Card</option>
+                <option value="UPI">📱 UPI</option>
+                <option value="Credit">📝 Credit</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== INVENTORY ========== -->
+      <section class="page" id="page-inventory">
+        <div class="page-header">
+          <div class="page-title">Inventory <small>Stock overview & management</small></div>
+          <div class="page-actions">
+            <button class="btn" onclick="Inventory.exportCSV()">📥 Export CSV</button>
+            <button class="btn btn-primary" onclick="Products.openForm()">➕ Add Product</button>
+          </div>
+        </div>
+        <div class="stats-grid" id="invStats"></div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Stock List</div>
+            <input type="text" class="form-control" id="invSearch" placeholder="🔍 Search..." style="max-width:280px" oninput="Inventory.render()">
+          </div>
+          <div class="table-wrap">
+            <table id="invTable">
+              <thead><tr>
+                <th>Product</th><th>Category</th><th>SKU</th><th>Stock</th><th>Cost</th><th>Price</th><th>Value</th><th>Status</th><th></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== PRODUCTS ========== -->
+      <section class="page" id="page-products">
+        <div class="page-header">
+          <div class="page-title">Paint Products <small>Manage your paint catalog</small></div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Products.openForm()">➕ Add Product</button>
+          </div>
+        </div>
+        <div class="tabs" id="prodTabs">
+          <div class="tab active" data-cat="">All</div>
+        </div>
+        <div class="product-grid" id="prodGrid"></div>
+      </section>
+
+      <!-- ========== SHADES ========== -->
+      <section class="page" id="page-shades">
+        <div class="page-header">
+          <div class="page-title">Shade Management <small>Color palette & shade cards</small></div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Shades.openForm()">➕ Add Shade</button>
+          </div>
+        </div>
+        <div class="card mb-2">
+          <input type="text" class="form-control" id="shadeSearch" placeholder="🔍 Search shades..." oninput="Shades.render()">
+        </div>
+        <div class="shade-grid" id="shadeGrid"></div>
+      </section>
+
+      <!-- ========== TINTING ========== -->
+      <section class="page" id="page-tinting">
+        <div class="page-header">
+          <div class="page-title">Tinting Formula <small>Mix recipes for custom colors</small></div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Tinting.openForm()">➕ New Formula</button>
+          </div>
+        </div>
+        <div class="grid grid-3" id="tintGrid"></div>
+      </section>
+
+      <!-- ========== CUSTOMERS ========== -->
+      <section class="page" id="page-customers">
+        <div class="page-header">
+          <div class="page-title">Customers <small>CRM — manage your customer base</small></div>
+          <div class="page-actions">
+            <button class="btn" onclick="Customers.exportCSV()">📥 Export</button>
+            <button class="btn btn-primary" onclick="Customers.openForm()">➕ Add Customer</button>
+          </div>
+        </div>
+        <div class="card">
+          <input type="text" class="form-control mb-2" id="custSearch" placeholder="🔍 Search customers..." oninput="Customers.render()">
+          <div class="table-wrap">
+            <table id="custTable">
+              <thead><tr>
+                <th>Name</th><th>Phone</th><th>Email</th><th>City</th><th>Balance</th><th>Total Purchases</th><th></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SUPPLIERS ========== -->
+      <section class="page" id="page-suppliers">
+        <div class="page-header">
+          <div class="page-title">Suppliers <small>Vendor management</small></div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Suppliers.openForm()">➕ Add Supplier</button>
+          </div>
+        </div>
+        <div class="card">
+          <input type="text" class="form-control mb-2" id="supSearch" placeholder="🔍 Search suppliers..." oninput="Suppliers.render()">
+          <div class="table-wrap">
+            <table id="supTable">
+              <thead><tr>
+                <th>Name</th><th>Company</th><th>Phone</th><th>Email</th><th>City</th><th>Balance</th><th></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== EMPLOYEES ========== -->
+      <section class="page" id="page-employees">
+        <div class="page-header">
+          <div class="page-title">Employees <small>Staff management & payroll</small></div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Employees.openForm()">➕ Add Employee</button>
+          </div>
+        </div>
+        <div class="grid grid-3" id="empGrid"></div>
+      </section>
+
+      <!-- ========== PURCHASES ========== -->
+      <section class="page" id="page-purchases">
+        <div class="page-header">
+          <div class="page-title">Purchases <small>Purchase bills & stock-in</small></div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Purchases.openForm()">➕ New Purchase</button>
+          </div>
+        </div>
+        <div class="stats-grid" id="purStats"></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="purTable">
+              <thead><tr>
+                <th>Bill #</th><th>Date</th><th>Supplier</th><th>Items</th><th>Amount</th><th>Status</th><th></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SALES ========== -->
+      <section class="page" id="page-sales">
+        <div class="page-header">
+          <div class="page-title">Sales <small>All invoices & transactions</small></div>
+          <div class="page-actions">
+            <button class="btn" onclick="Sales.exportCSV()">📥 Export</button>
+            <button class="btn btn-primary" onclick="UI.go('pos')">➕ New Sale</button>
+          </div>
+        </div>
+        <div class="stats-grid" id="salesStats"></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="salesTable">
+              <thead><tr>
+                <th>Invoice</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== EXPENSES ========== -->
+      <section class="page" id="page-expenses">
+        <div class="page-header">
+          <div class="page-title">Expenses <small>Track all business expenses</small></div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Expenses.openForm()">➕ Add Expense</button>
+          </div>
+        </div>
+        <div class="stats-grid" id="expStats"></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="expTable">
+              <thead><tr>
+                <th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Paid Via</th><th></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== LEDGER ========== -->
+      <section class="page" id="page-ledger">
+        <div class="page-header">
+          <div class="page-title">Ledger <small>Complete transaction history</small></div>
+          <div class="page-actions">
+            <button class="btn" onclick="Ledger.exportCSV()">📥 Export</button>
+          </div>
+        </div>
+        <div class="card mb-2">
+          <div class="form-row">
+            <div class="form-group"><label>From</label><input type="date" class="form-control" id="ledgerFrom"></div>
+            <div class="form-group"><label>To</label><input type="date" class="form-control" id="ledgerTo"></div>
+            <div class="form-group"><label>Type</label>
+              <select class="form-control" id="ledgerType">
+                <option value="">All</option>
+                <option value="sale">Sales</option>
+                <option value="purchase">Purchases</option>
+                <option value="expense">Expenses</option>
+                <option value="payment">Payments</option>
+              </select>
+            </div>
+            <div class="form-group" style="align-self:flex-end"><button class="btn btn-primary" onclick="Ledger.render()">🔍 Filter</button></div>
+          </div>
+        </div>
+        <div class="stats-grid" id="ledgerStats"></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="ledgerTable">
+              <thead><tr>
+                <th>Date</th><th>Type</th><th>Reference</th><th>Party</th><th>Debit</th><th>Credit</th><th>Balance</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== OUTSTANDING ========== -->
+      <section class="page" id="page-outstanding">
+        <div class="page-header">
+          <div class="page-title">Outstanding <small>Receivables & payables</small></div>
+        </div>
+        <div class="stats-grid" id="outStats"></div>
+        <div class="tabs">
+          <div class="tab active" onclick="Outstanding.switchTab('receivable',this)">💰 Receivable (Customers)</div>
+          <div class="tab" onclick="Outstanding.switchTab('payable',this)">💸 Payable (Suppliers)</div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="outTable">
+              <thead><tr>
+                <th>Party</th><th>Phone</th><th>Invoices</th><th>Total</th><th>Paid</th><th>Balance</th><th></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== GST ========== -->
+      <section class="page" id="page-gst">
+        <div class="page-header">
+          <div class="page-title">GST Reports <small>Tax compliance & filings</small></div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="GST.export()">📥 Export Report</button>
+          </div>
+        </div>
+        <div class="card mb-2">
+          <div class="form-row">
+            <div class="form-group"><label>Period</label>
+              <select class="form-control" id="gstPeriod" onchange="GST.render()">
+                <option value="month">This Month</option>
+                <option value="quarter">This Quarter</option>
+                <option value="year">This Year</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="stats-grid" id="gstStats"></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title mb-2">📤 Output GST (Sales)</div>
+            <div class="table-wrap"><table id="gstOutTable"><thead><tr><th>HSN</th><th>Taxable</th><th>CGST</th><th>SGST</th><th>Total</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-title mb-2">📥 Input GST (Purchases)</div>
+            <div class="table-wrap"><table id="gstInTable"><thead><tr><th>HSN</th><th>Taxable</th><th>CGST</th><th>SGST</th><th>Total</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+        <div class="card mt-2">
+          <div class="card-title mb-2">💰 Net GST Liability</div>
+          <div id="gstNet"></div>
+        </div>
+      </section>
+
+      <!-- ========== PROFIT & LOSS ========== -->
+      <section class="page" id="page-pnl">
+        <div class="page-header">
+          <div class="page-title">Profit & Loss <small>Business performance</small></div>
+          <div class="page-actions">
+            <button class="btn" onclick="PnL.print()">🖨️ Print</button>
+          </div>
+        </div>
+        <div class="card mb-2">
+          <div class="form-row">
+            <div class="form-group"><label>From</label><input type="date" class="form-control" id="pnlFrom"></div>
+            <div class="form-group"><label>To</label><input type="date" class="form-control" id="pnlTo"></div>
+            <div class="form-group" style="align-self:flex-end"><button class="btn btn-primary" onclick="PnL.render()">📊 Generate</button></div>
+          </div>
+        </div>
+        <div id="pnlReport"></div>
+      </section>
+
+      <!-- ========== REPORTS ========== -->
+      <section class="page" id="page-reports">
+        <div class="page-header">
+          <div class="page-title">Reports <small>Business intelligence</small></div>
+        </div>
+        <div class="grid grid-3">
+          <div class="quick-card" onclick="Reports.show('daybook')"><i style="color:var(--primary)">📖</i><div class="label">Day Book</div></div>
+          <div class="quick-card" onclick="Reports.show('stock')"><i style="color:var(--secondary)">📦</i><div class="label">Stock Report</div></div>
+          <div class="quick-card" onclick="Reports.show('stockval')"><i style="color:var(--accent)">💎</i><div class="label">Stock Valuation</div></div>
+          <div class="quick-card" onclick="Reports.show('customer')"><i style="color:var(--green)">👥</i><div class="label">Customer Report</div></div>
+          <div class="quick-card" onclick="Reports.show('supplier')"><i style="color:var(--yellow)">🚚</i><div class="label">Supplier Report</div></div>
+          <div class="quick-card" onclick="Reports.show('salesman')"><i style="color:var(--pink)">👔</i><div class="label">Sales by Product</div></div>
+          <div class="quick-card" onclick="Reports.show('category')"><i style="color:var(--blue)">🎨</i><div class="label">Category Report</div></div>
+          <div class="quick-card" onclick="Reports.show('expenserep')"><i style="color:var(--primary)">💸</i><div class="label">Expense Report</div></div>
+          <div class="quick-card" onclick="Reports.show('ageing')"><i style="color:var(--accent)">⏰</i><div class="label">Ageing Analysis</div></div>
+        </div>
+        <div id="reportOutput" class="mt-2"></div>
+      </section>
+
+      <!-- ========== CALCULATOR ========== -->
+      <section class="page" id="page-calculator">
+        <div class="page-header"><div class="page-title">Calculator <small>Quick calculations</small></div></div>
+        <div class="grid grid-2">
+          <div class="calc">
+            <div class="calc-display" id="calcDisplay">0</div>
+            <div class="calc-grid">
+              <button class="calc-btn clr" onclick="Calc.clear()">C</button>
+              <button class="calc-btn" onclick="Calc.back()">⌫</button>
+              <button class="calc-btn op" onclick="Calc.press('%')">%</button>
+              <button class="calc-btn op" onclick="Calc.press('/')">÷</button>
+              <button class="calc-btn" onclick="Calc.press('7')">7</button>
+              <button class="calc-btn" onclick="Calc.press('8')">8</button>
+              <button class="calc-btn" onclick="Calc.press('9')">9</button>
+              <button class="calc-btn op" onclick="Calc.press('*')">×</button>
+              <button class="calc-btn" onclick="Calc.press('4')">4</button>
+              <button class="calc-btn" onclick="Calc.press('5')">5</button>
+              <button class="calc-btn" onclick="Calc.press('6')">6</button>
+              <button class="calc-btn op" onclick="Calc.press('-')">−</button>
+              <button class="calc-btn" onclick="Calc.press('1')">1</button>
+              <button class="calc-btn" onclick="Calc.press('2')">2</button>
+              <button class="calc-btn" onclick="Calc.press('3')">3</button>
+              <button class="calc-btn op" onclick="Calc.press('+')">+</button>
+              <button class="calc-btn" onclick="Calc.press('0')">0</button>
+              <button class="calc-btn" onclick="Calc.press('.')">.</button>
+              <button class="calc-btn eq" onclick="Calc.equals()">=</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title mb-2">🎨 Paint Calculator</div>
+            <div class="form-group mb-1"><label>Area (sq.ft)</label><input type="number" class="form-control" id="paintArea" placeholder="e.g. 1000"></div>
+            <div class="form-group mb-1"><label>Coats</label><select class="form-control" id="paintCoats"><option>1</option><option selected>2</option><option>3</option></select></div>
+            <div class="form-group mb-1"><label>Coverage (sq.ft/litre)</label><input type="number" class="form-control" id="paintCoverage" value="120"></div>
+            <button class="btn btn-primary w-100 mt-1" onclick="Calc.paint()">Calculate Paint Required</button>
+            <div id="paintResult" class="mt-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== CALENDAR ========== -->
+      <section class="page" id="page-calendar">
+        <div class="page-header">
+          <div class="page-title">Calendar <small>Events & reminders</small></div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Calendar.addEvent()">➕ Add Event</button>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="calendar">
+            <div class="cal-header">
+              <button class="btn btn-sm" onclick="Calendar.prev()">◀</button>
+              <div class="card-title" id="calMonth"></div>
+              <button class="btn btn-sm" onclick="Calendar.next()">▶</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+          <div class="card">
+            <div class="card-title mb-2">📅 Events</div>
+            <div id="eventList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== BARCODE / QR ========== -->
+      <section class="page" id="page-barcode">
+        <div class="page-header">
+          <div class="page-title">Barcode & QR Generator <small>Print labels for products</small></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title mb-2">Generate</div>
+            <div class="form-group mb-1"><label>Type</label>
+              <select class="form-control" id="codeType">
+                <option value="barcode">Barcode (CODE128)</option>
+                <option value="qrcode">QR Code</option>
+              </select>
+            </div>
+            <div class="form-group mb-1"><label>Content</label><input type="text" class="form-control" id="codeText" placeholder="Product name / SKU / URL"></div>
+            <div class="form-group mb-1"><label>Or select product</label>
+              <select class="form-control" id="codeProduct" onchange="Barcode.selectProduct()"><option value="">-- Select --</option></select>
+            </div>
+            <button class="btn btn-primary w-100" onclick="Barcode.generate()">🎯 Generate</button>
+          </div>
+          <div class="card">
+            <div class="card-title mb-2">Preview</div>
+            <div id="codePreview" style="min-height:200px;display:flex;align-items:center;justify-content:center;background:var(--surface-2);border-radius:12px"></div>
+            <button class="btn btn-success w-100 mt-2" onclick="Barcode.print()">🖨️ Print Label</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== REMINDERS ========== -->
+      <section class="page" id="page-reminders">
+        <div class="page-header">
+          <div class="page-title">Reminders <small>Never miss important tasks</small></div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="Reminders.openForm()">➕ Add Reminder</button>
+          </div>
+        </div>
+        <div class="grid grid-2" id="reminderGrid"></div>
+      </section>
+
+      <!-- ========== ACTIVITY LOG ========== -->
+      <section class="page" id="page-activity">
+        <div class="page-header">
+          <div class="page-title">Activity Log <small>Complete audit trail</small></div>
+          <div class="page-actions">
+            <button class="btn btn-danger" onclick="Activity.clear()">🗑️ Clear Log</button>
+          </div>
+        </div>
+        <div class="card">
+          <div id="activityList"></div>
+        </div>
+      </section>
+
+      <!-- ========== SETTINGS ========== -->
+      <section class="page" id="page-settings">
+        <div class="page-header">
+          <div class="page-title">Settings <small>Configure your shop</small></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title mb-2">🏪 Shop Information</div>
+            <div class="form-group mb-1"><label>Shop Name</label><input type="text" class="form-control" id="setShopName"></div>
+            <div class="form-group mb-1"><label>Tagline</label><input type="text" class="form-control" id="setTagline"></div>
+            <div class="form-group mb-1"><label>Address</label><textarea class="form-control" id="setAddress"></textarea></div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1"><label>Phone</label><input type="text" class="form-control" id="setPhone"></div>
+              <div class="form-group" style="flex:1"><label>Email</label><input type="email" class="form-control" id="setEmail"></div>
+            </div>
+            <div class="form-group mb-1"><label>GSTIN</label><input type="text" class="form-control" id="setGstin"></div>
+          </div>
+          <div class="card">
+            <div class="card-title mb-2">💰 Billing & Tax</div>
+            <div class="form-group mb-1"><label>Default GST %</label><input type="number" class="form-control" id="setGst" value="18"></div>
+            <div class="form-group mb-1"><label>Currency Symbol</label><input type="text" class="form-control" id="setCurrency" value="₹"></div>
+            <div class="form-group mb-1"><label>Invoice Prefix</label><input type="text" class="form-control" id="setInvPrefix" value="INV-"></div>
+            <div class="form-group mb-1"><label>Low Stock Alert Threshold</label><input type="number" class="form-control" id="setLowStock" value="10"></div>
+            <div class="card-title mb-2 mt-2">🎨 Appearance</div>
+            <div class="form-group mb-1"><label>Theme</label>
+              <select class="form-control" id="setTheme" onchange="Settings.applyTheme()">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg mt-2" onclick="Settings.save()">💾 Save Settings</button>
+      </section>
+
+      <!-- ========== BACKUP ========== -->
+      <section class="page" id="page-backup">
+        <div class="page-header">
+          <div class="page-title">Backup & Restore <small>Keep your data safe</small></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-title mb-2">💾 Backup Data</div>
+            <p style="color:var(--text-muted);margin-bottom:14px">Download all your data as a JSON file. Keep it safe!</p>
+            <button class="btn btn-primary btn-lg w-100" onclick="Backup.download()">⬇️ Download Backup</button>
+            <div class="mt-2" style="font-size:12px;color:var(--text-muted)">
+              Last backup: <span id="lastBackup">Never</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title mb-2">♻️ Restore Data</div>
+            <p style="color:var(--text-muted);margin-bottom:14px">Upload a previously downloaded backup file.</p>
+            <input type="file" id="restoreFile" accept=".json" class="form-control mb-2">
+            <button class="btn btn-warn btn-lg w-100" onclick="Backup.restore()">⬆️ Restore from File</button>
+          </div>
+          <div class="card">
+            <div class="card-title mb-2">🗑️ Reset Application</div>
+            <p style="color:var(--text-muted);margin-bottom:14px">Clear all data and start fresh. This cannot be undone!</p>
+            <button class="btn btn-danger btn-lg w-100" onclick="Backup.reset()">⚠️ Reset Everything</button>
+          </div>
+          <div class="card">
+            <div class="card-title mb-2">📊 Storage Info</div>
+            <div id="storageInfo"></div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<!-- ============ MODAL CONTAINER ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Modal</div>
+      <button class="close-btn" onclick="UI.closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- ============ NOTIFICATION PANEL ============ -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-panel-header">
+    <strong>🔔 Notifications</strong>
+    <button class="btn btn-sm" onclick="Notif.clearAll()">Clear</button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+
+<!-- ============ TOAST CONTAINER ============ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* =========================================================
+   COLORCRAFT ERP - JAVASCRIPT
+   Modular architecture, ready for Firebase/MySQL migration
+   ========================================================= */
+
+/* ---------- DATA LAYER (DB) ----------
+   Abstracts localStorage. To migrate to Firebase/MySQL,
+   only this module needs replacement.
+-------------------------------------- */
+const DB = {
+  _cache:{},
+  get(key, def=null){
+    try{
+      const v = localStorage.getItem('cc_'+key);
+      return v ? JSON.parse(v) : def;
+    }catch(e){ return def; }
+  },
+  set(key, val){
+    localStorage.setItem('cc_'+key, JSON.stringify(val));
+    this._cache[key] = val;
+  },
+  remove(key){ localStorage.removeItem('cc_'+key); },
+  all(){
+    const out = {};
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k.startsWith('cc_')) out[k.replace('cc_','')] = JSON.parse(localStorage.getItem(k));
+    }
+    return out;
+  },
+  clear(){
+    const keys = [];
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k.startsWith('cc_')) keys.push(k);
+    }
+    keys.forEach(k=>localStorage.removeItem(k));
+  },
+  id(prefix='id'){ return prefix+'_'+Date.now()+'_'+Math.floor(Math.random()*1000); }
+};
+
+/* ---------- UTILITIES ---------- */
+const Utils = {
+  fmt(n){
+    const s = Settings.get().currency || '₹';
+    return s + Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  },
+  num(n){ return Number(n||0); },
+  today(){ return new Date().toISOString().slice(0,10); },
+  now(){ return new Date().toISOString(); },
+  date(d){ return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); },
+  dateTime(d){ return new Date(d).toLocaleString('en-IN'); },
+  escape(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
+  uid(){ return DB.id(); },
+  confirm(msg){ return window.confirm(msg); },
+  download(filename, content, type='application/json'){
+    const blob = new Blob([content],{type});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  },
+  toCSV(rows){
+    if(!rows.length) return '';
+    const keys = Object.keys(rows[0]);
+    const head = keys.join(',');
+    const body = rows.map(r=>keys.map(k=>{
+      const v = r[k]==null?'':String(r[k]).replace(/"/g,'""');
+      return `"${v}"`;
+    }).join(','));
+    return [head,...body].join('\n');
+  }
+};
+
+/* ---------- SETTINGS MODULE ---------- */
+const Settings = {
+  defaults:{
+    shopName:'ColorCraft Paints',
+    tagline:'Premium Paint Solutions',
+    address:'123 Main Street, City',
+    phone:'+91 98765 43210',
+    email:'info@colorcraft.com',
+    gstin:'27ABCDE1234F1Z5',
+    gst:18,
+    currency:'₹',
+    invPrefix:'INV-',
+    lowStock:10,
+    theme:'light'
+  },
+  get(){ return {...this.defaults, ...DB.get('settings',{})}; },
+  save(){
+    const s = {
+      shopName:document.getElementById('setShopName').value,
+      tagline:document.getElementById('setTagline').value,
+      address:document.getElementById('setAddress').value,
+      phone:document.getElementById('setPhone').value,
+      email:document.getElementById('setEmail').value,
+      gstin:document.getElementById('setGstin').value,
+      gst:Number(document.getElementById('setGst').value)||18,
+      currency:document.getElementById('setCurrency').value||'₹',
+      invPrefix:document.getElementById('setInvPrefix').value||'INV-',
+      lowStock:Number(document.getElementById('setLowStock').value)||10,
+      theme:document.getElementById('setTheme').value
+    };
+    DB.set('settings',s);
+    this.applyTheme();
+    UI.toast('Settings saved','success');
+    Activity.log('Settings updated','settings');
+  },
+  load(){
+    const s = this.get();
+    document.getElementById('setShopName').value = s.shopName;
+    document.getElementById('setTagline').value = s.tagline;
+    document.getElementById('setAddress').value = s.address;
+    document.getElementById('setPhone').value = s.phone;
+    document.getElementById('setEmail').value = s.email;
+    document.getElementById('setGstin').value = s.gstin;
+    document.getElementById('setGst').value = s.gst;
+    document.getElementById('setCurrency').value = s.currency;
+    document.getElementById('setInvPrefix').value = s.invPrefix;
+    document.getElementById('setLowStock').value = s.lowStock;
+    document.getElementById('setTheme').value = s.theme;
+  },
+  applyTheme(){
+    const t = this.get().theme;
+    document.documentElement.setAttribute('data-theme',t);
+    document.getElementById('themeToggle').textContent = t==='dark'?'☀️':'🌙';
+  }
+};
+
+/* ---------- ACTIVITY LOG ---------- */
+const Activity = {
+  list(){ return DB.get('activity',[]); },
+  log(msg, type='info'){
+    const list = this.list();
+    list.unshift({id:Utils.uid(),msg,type,time:Utils.now()});
+    if(list.length>500) list.length=500;
+    DB.set('activity',list);
+    this.render();
+  },
+  clear(){
+    if(!Utils.confirm('Clear all activity logs?')) return;
+    DB.set('activity',[]);
+    this.render();
+    UI.toast('Activity log cleared','success');
+  },
+  render(){
+    const el = document.getElementById('activityList');
+    if(!el) return;
+    const list = this.list();
+    if(!list.length){ el.innerHTML = '<div class="empty"><i>📜</i><h3>No activity yet</h3></div>'; return; }
+    const iconMap = {sale:'💰',purchase:'📥',expense:'💸',customer:'👤',product:'🎨',settings:'⚙️',info:'ℹ️'};
+    const colorMap = {sale:'var(--grad-success)',purchase:'var(--grad-secondary)',expense:'var(--grad-pink)',customer:'var(--grad-accent)',product:'var(--grad-primary)',settings:'var(--grad-warn)',info:'var(--grad-secondary)'};
+    el.innerHTML = list.slice(0,100).map(a=>`
+      <div class="activity-item">
+        <div class="activity-icon" style="background:${colorMap[a.type]||colorMap.info}">${iconMap[a.type]||'ℹ️'}</div>
+        <div class="activity-text">
+          <div>${Utils.escape(a.msg)}</div>
+          <div class="activity-time">${Utils.dateTime(a.time)}</div>
+        </div>
+      </div>`).join('');
+  }
+};
+
+/* ---------- NOTIFICATIONS ---------- */
+const Notif = {
+  list(){ return DB.get('notifications',[]); },
+  push(title, msg, type='info'){
+    const list = this.list();
+    list.unshift({id:Utils.uid(),title,msg,type,time:Utils.now(),read:false});
+    if(list.length>100) list.length=100;
+    DB.set('notifications',list);
+    this.render();
+    UI.toast(msg,type);
+  },
+  markRead(id){
+    const list = this.list();
+    const n = list.find(x=>x.id===id);
+    if(n){ n.read = true; DB.set('notifications',list); this.render(); }
+  },
+  clearAll(){
+    DB.set('notifications',[]);
+    this.render();
+  },
+  render(){
+    const list = this.list();
+    const unread = list.filter(n=>!n.read).length;
+    document.getElementById('notifBadge').textContent = unread;
+    document.getElementById('notifBadge').style.display = unread?'flex':'none';
+    const el = document.getElementById('notifList');
+    if(!list.length){ el.innerHTML = '<div class="empty" style="padding:30px"><i>🔔</i><h3>No notifications</h3></div>'; return; }
+    el.innerHTML = list.slice(0,30).map(n=>`
+      <div class="notif-item ${n.read?'':'unread'}" onclick="Notif.markRead('${n.id}')">
+        ${n.read?'':'<div class="notif-dot"></div>'}
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13px">${Utils.escape(n.title)}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${Utils.escape(n.msg)}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px">${Utils.dateTime(n.time)}</div>
+        </div>
+      </div>`).join('');
+  }
+};
+
+/* ---------- UI MODULE ---------- */
+const UI = {
+  currentPage:'dashboard',
+  go(page){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    const el = document.getElementById('page-'+page);
+    if(el){ el.classList.add('active'); this.currentPage = page; }
+    const nav = document.querySelector(`.nav-item[data-page="${page}"]`);
+    if(nav) nav.classList.add('active');
+    // Trigger page render
+    const renderer = {
+      dashboard:Dashboard.render, inventory:Inventory.render, products:Products.render,
+      shades:Shades.render, tinting:Tinting.render, customers:Customers.render,
+      suppliers:Suppliers.render, employees:Employees.render, purchases:Purchases.render,
+      sales:Sales.render, expenses:Expenses.render, ledger:Ledger.render,
+      outstanding:Outstanding.render, gst:GST.render, pnl:PnL.render,
+      pos:POS.render, calculator:()=>{}, calendar:Calendar.render,
+      barcode:Barcode.render, reminders:Reminders.render, activity:Activity.render,
+      settings:Settings.load, backup:Backup.render, reports:()=>{}
+    };
+    if(renderer[page]) renderer[page]();
+    if(window.innerWidth<900) document.getElementById('sidebar').classList.remove('mobile-open');
+  },
+  openModal(title, bodyHTML, footerHTML='', size=''){
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = bodyHTML;
+    document.getElementById('modalFooter').innerHTML = footerHTML;
+    const modal = document.getElementById('modal');
+    modal.className = 'modal '+size;
+    document.getElementById('modalOverlay').classList.add('show');
+  },
+  closeModal(){ document.getElementById('modalOverlay').classList.remove('show'); },
+  toast(msg, type='info'){
+    const icons = {success:'✓',error:'✕',warn:'⚠',info:'ℹ'};
+    const t = document.createElement('div');
+    t.className = 'toast '+type;
+    t.innerHTML = `<div class="toast-icon">${icons[type]||'ℹ'}</div><div class="toast-msg">${Utils.escape(msg)}</div>`;
+    document.getElementById('toastContainer').appendChild(t);
+    setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(120%)'; setTimeout(()=>t.remove(),300); },3000);
+  }
+};
+
+/* ---------- PRODUCTS MODULE ---------- */
+const Products = {
+  list(){ return DB.get('products',[]); },
+  save(list){ DB.set('products',list); },
+  categories(){
+    const cats = new Set(this.list().map(p=>p.category).filter(Boolean));
+    return ['Emulsion','Enamel','Primer','Distemper','Putty','Waterproof','Stencil','Tools','Other',...cats];
+  },
+  openForm(id){
+    const list = this.list();
+    const p = id ? list.find(x=>x.id===id) : {id:Utils.uid(),name:'',category:'Emulsion',brand:'',sku:'',barcode:'',unit:'Litre',size:'1L',cost:0,price:0,stock:0,reorder:10,gst:18,color:'#ff5a5f',shade:'',description:''};
+    const isNew = !id;
+    UI.openModal(isNew?'Add Product':'Edit Product',`
+      <div class="form-grid">
+        <div class="form-group"><label>Product Name *</label><input class="form-control" id="pName" value="${Utils.escape(p.name)}"></div>
+        <div class="form-group"><label>Brand</label><input class="form-control" id="pBrand" value="${Utils.escape(p.brand)}"></div>
+        <div class="form-group"><label>Category</label>
+          <select class="form-control" id="pCategory">
+            ${this.categories().map(c=>`<option ${c===p.category?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>SKU</label><input class="form-control" id="pSku" value="${Utils.escape(p.sku)}"></div>
+        <div class="form-group"><label>Barcode</label><input class="form-control" id="pBarcode" value="${Utils.escape(p.barcode)}"></div>
+        <div class="form-group"><label>Unit</label>
+          <select class="form-control" id="pUnit">
+            ${['Litre','Half Litre','Quarter Litre','Kg','Piece','Bucket','Tin'].map(u=>`<option ${u===p.unit?'selected':''}>${u}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>Size</label><input class="form-control" id="pSize" value="${Utils.escape(p.size)}"></div>
+        <div class="form-group"><label>Color</label><input type="color" class="form-control" id="pColor" value="${p.color||'#ff5a5f'}" style="height:44px;padding:4px"></div>
+        <div class="form-group"><label>Cost Price *</label><input type="number" class="form-control" id="pCost" value="${p.cost}" step="0.01"></div>
+        <div class="form-group"><label>Selling Price *</label><input type="number" class="form-control" id="pPrice" value="${p.price}" step="0.01"></div>
+        <div class="form-group"><label>Stock</label><input type="number" class="form-control" id="pStock" value="${p.stock}"></div>
+        <div class="form-group"><label>Reorder Level</label><input type="number" class="form-control" id="pReorder" value="${p.reorder}"></div>
+        <div class="form-group"><label>GST %</label><input type="number" class="form-control" id="pGst" value="${p.gst}"></div>
+        <div class="form-group"><label>Shade Code</label><input class="form-control" id="pShade" value="${Utils.escape(p.shade)}"></div>
+      </div>
+      <div class="form-group mt-2"><label>Description</label><textarea class="form-control" id="pDesc">${Utils.escape(p.description)}</textarea></div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="Products.submit('${p.id}',${isNew})">💾 Save</button>
+    `,'lg');
+  },
+  submit(id, isNew){
+    const name = document.getElementById('pName').value.trim();
+    if(!name){ UI.toast('Product name required','error'); return; }
+    const data = {
+      id, name,
+      brand:document.getElementById('pBrand').value,
+      category:document.getElementById('pCategory').value,
+      sku:document.getElementById('pSku').value,
+      barcode:document.getElementById('pBarcode').value,
+      unit:document.getElementById('pUnit').value,
+      size:document.getElementById('pSize').value,
+      color:document.getElementById('pColor').value,
+      cost:Utils.num(document.getElementById('pCost').value),
+      price:Utils.num(document.getElementById('pPrice').value),
+      stock:Utils.num(document.getElementById('pStock').value),
+      reorder:Utils.num(document.getElementById('pReorder').value),
+      gst:Utils.num(document.getElementById('pGst').value),
+      shade:document.getElementById('pShade').value,
+      description:document.getElementById('pDesc').value,
+      updated:Utils.now()
+    };
+    const list = this.list();
+    if(isNew){ data.created = Utils.now(); list.push(data); }
+    else{ const i = list.findIndex(x=>x.id===id); list[i] = {...list[i],...data}; }
+    this.save(list);
+    UI.closeModal();
+    UI.toast(isNew?'Product added':'Product updated','success');
+    Activity.log(`${isNew?'Added':'Updated'} product: ${name}`,'product');
+    this.render();
+    Inventory.render();
+  },
+  delete(id){
+    if(!Utils.confirm('Delete this product?')) return;
+    const list = this.list();
+    const p = list.find(x=>x.id===id);
+    this.save(list.filter(x=>x.id!==id));
+    UI.toast('Product deleted','success');
+    Activity.log(`Deleted product: ${p?.name}`,'product');
+    this.render();
+    Inventory.render();
+  },
+  render(){
+    // Products page
+    const list = this.list();
+    const tabs = document.getElementById('prodTabs');
+    if(tabs){
+      const cats = [...new Set(list.map(p=>p.category))];
+      tabs.innerHTML = `<div class="tab active" data-cat="">All (${list.length})</div>` +
+        cats.map(c=>`<div class="tab" data-cat="${c}">${c} (${list.filter(p=>p.category===c).length})</div>`).join('');
+      tabs.querySelectorAll('.tab').forEach(t=>{
+        t.onclick = ()=>{
+          tabs.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+          t.classList.add('active');
+          this.renderGrid(t.dataset.cat);
+        };
+      });
+      this.renderGrid('');
+    }
+  },
+  renderGrid(cat=''){
+    const list = this.list().filter(p=>!cat||p.category===cat);
+    const el = document.getElementById('prodGrid');
+    if(!el) return;
+    if(!list.length){ el.innerHTML = '<div class="empty"><i>🎨</i><h3>No products yet</h3><p>Add your first paint product</p></div>'; return; }
+    el.innerHTML = list.map(p=>`
+      <div class="product-card ${p.stock<=0?'out-stock':p.stock<=p.reorder?'low-stock':''}" onclick="Products.openForm('${p.id}')">
+        <div class="stock">${p.stock} ${p.unit}</div>
+        <div class="swatch" style="background:${p.color||'var(--grad-primary)'}">🎨</div>
+        <div class="name">${Utils.escape(p.name)}</div>
+        <div class="meta">${Utils.escape(p.brand||'')} · ${Utils.escape(p.size||'')}</div>
+        <div class="price">${Utils.fmt(p.price)}</div>
+      </div>`).join('');
+  }
+};
+
+/* ---------- INVENTORY MODULE ---------- */
+const Inventory = {
+  render(){
+    const list = Products.list();
+    const search = (document.getElementById('invSearch')?.value||'').toLowerCase();
+    const filtered = list.filter(p=>!search || p.name.toLowerCase().includes(search) || (p.sku||'').toLowerCase().includes(search));
+    const total = list.length;
+    const totalValue = list.reduce((s,p)=>s+p.stock*p.cost,0);
+    const low = list.filter(p=>p.stock<=p.reorder && p.stock>0).length;
+    const out = list.filter(p=>p.stock<=0).length;
+
+    document.getElementById('invStats').innerHTML = `
+      <div class="stat-card red"><div class="stat-icon red">📦</div><div class="stat-label">Total Products</div><div class="stat-value">${total}</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue">💎</div><div class="stat-label">Stock Value</div><div class="stat-value">${Utils.fmt(totalValue)}</div></div>
+      <div class="stat-card yellow"><div class="stat-icon yellow">⚠️</div><div class="stat-label">Low Stock</div><div class="stat-value">${low}</div></div>
+      <div class="stat-card pink"><div class="stat-icon pink">❌</div><div class="stat-label">Out of Stock</div><div class="stat-value">${out}</div></div>
+    `;
+
+    const tbody = document.querySelector('#invTable tbody');
+    if(!filtered.length){ tbody.innerHTML = '<tr><td colspan="9"><div class="empty"><i>📦</i><h3>No products found</h3></div></td></tr>'; return; }
+    tbody.innerHTML = filtered.map(p=>{
+      const status = p.stock<=0?'<span class="badge badge-danger">Out</span>':p.stock<=p.reorder?'<span class="badge badge-warn">Low</span>':'<span class="badge badge-success">OK</span>';
+      return `<tr>
+        <td><div style="display:flex;align-items:center;gap:10px"><div style="width:32px;height:32px;border-radius:8px;background:${p.color||'#ccc'}"></div><strong>${Utils.escape(p.name)}</strong></div></td>
+        <td>${Utils.escape(p.category)}</td>
+        <td>${Utils.escape(p.sku||'-')}</td>
+        <td><strong>${p.stock}</strong> ${p.unit}</td>
+        <td>${Utils.fmt(p.cost)}</td>
+        <td>${Utils.fmt(p.price)}</td>
+        <td>${Utils.fmt(p.stock*p.cost)}</td>
+        <td>${status}</td>
+        <td>
+          <button class="btn btn-sm" onclick="Products.openForm('${p.id}')">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="Products.delete('${p.id}')">🗑️</button>
+        </td>
+      </tr>`;
+    }).join('');
+  },
+  exportCSV(){
+    const list = Products.list();
+    if(!list.length){ UI.toast('No data to export','warn'); return; }
+    const rows = list.map(p=>({Name:p.name,Category:p.category,Brand:p.brand,SKU:p.sku,Stock:p.stock,Unit:p.unit,Cost:p.cost,Price:p.price,Value:p.stock*p.cost}));
+    Utils.download('inventory.csv', Utils.toCSV(rows), 'text/csv');
+    Activity.log('Exported inventory CSV','info');
+  }
+};
+
+/* ---------- SHADES MODULE ---------- */
+const Shades = {
+  list(){ return DB.get('shades',[]); },
+  save(l){ DB.set('shades',l); },
+  openForm(id){
+    const list = this.list();
+    const s = id ? list.find(x=>x.id===id) : {id:Utils.uid(),code:'',name:'',color:'#ff5a5f',family:'',notes:''};
+    const isNew = !id;
+    UI.openModal(isNew?'Add Shade':'Edit Shade',`
+      <div class="form-grid">
+        <div class="form-group"><label>Shade Code *</label><input class="form-control" id="sCode" value="${Utils.escape(s.code)}"></div>
+        <div class="form-group"><label>Shade Name *</label><input class="form-control" id="sName" value="${Utils.escape(s.name)}"></div>
+        <div class="form-group"><label>Color Family</label>
+          <select class="form-control" id="sFamily">
+            ${['Red','Orange','Yellow','Green','Blue','Purple','Pink','Brown','White','Grey','Black','Beige'].map(f=>`<option ${f===s.family?'selected':''}>${f}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>Color</label><input type="color" class="form-control" id="sColor" value="${s.color}" style="height:44px;padding:4px"></div>
+      </div>
+      <div class="form-group mt-2"><label>Notes</label><textarea class="form-control" id="sNotes">${Utils.escape(s.notes)}</textarea></div>
+      <div class="mt-2" style="height:80px;border-radius:12px;background:${s.color}"></div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="Shades.submit('${s.id}',${isNew})">💾 Save</button>
+    `);
+  },
+  submit(id, isNew){
+    const code = document.getElementById('sCode').value.trim();
+    const name = document.getElementById('sName').value.trim();
+    if(!code||!name){ UI.toast('Code & name required','error'); return; }
+    const data = {id,code,name,color:document.getElementById('sColor').value,family:document.getElementById('sFamily').value,notes:document.getElementById('sNotes').value};
+    const list = this.list();
+    if(isNew) list.push(data);
+    else{ const i = list.findIndex(x=>x.id===id); list[i] = {...list[i],...data}; }
+    this.save(list);
+    UI.closeModal();
+    UI.toast(isNew?'Shade added':'Shade updated','success');
+    Activity.log(`${isNew?'Added':'Updated'} shade: ${name}`,'product');
+    this.render();
+  },
+  delete(id){
+    if(!Utils.confirm('Delete this shade?')) return;
+    this.save(this.list().filter(x=>x.id!==id));
+    UI.toast('Shade deleted','success');
+    this.render();
+  },
+  render(){
+    const list = this.list();
+    const search = (document.getElementById('shadeSearch')?.value||'').toLowerCase();
+    const filtered = list.filter(s=>!search || s.name.toLowerCase().includes(search) || s.code.toLowerCase().includes(search) || (s.family||'').toLowerCase().includes(search));
+    const el = document.getElementById('shadeGrid');
+    if(!filtered.length){ el.innerHTML = '<div class="empty"><i>🌈</i><h3>No shades yet</h3><p>Create your first color shade</p></div>'; return; }
+    el.innerHTML = filtered.map(s=>`
+      <div class="shade-card" onclick="Shades.openForm('${s.id}')">
+        <div class="shade-color" style="background:${s.color}"></div>
+        <div class="shade-info">
+          <div class="code">${Utils.escape(s.code)} · ${Utils.escape(s.family||'')}</div>
+          <div class="name">${Utils.escape(s.name)}</div>
+        </div>
+      </div>`).join('');
+  }
+};
+
+/* ---------- TINTING MODULE ---------- */
+const Tinting = {
+  list(){ return DB.get('tints',[]); },
+  save(l){ DB.set('tints',l); },
+  openForm(id){
+    const list = this.list();
+    const t = id ? list.find(x=>x.id===id) : {id:Utils.uid(),name:'',baseColor:'#ffffff',targetColor:'#ff5a5f',ingredients:[{name:'Red Oxide',ml:5},{name:'Yellow',ml:2}]};
+    const isNew = !id;
+    UI.openModal(isNew?'New Formula':'Edit Formula',`
+      <div class="form-grid">
+        <div class="form-group"><label>Formula Name *</label><input class="form-control" id="tName" value="${Utils.escape(t.name)}"></div>
+        <div class="form-group"><label>Base Color</label><input type="color" class="form-control" id="tBase" value="${t.baseColor}" style="height:44px;padding:4px"></div>
+        <div class="form-group"><label>Target Color</label><input type="color" class="form-control" id="tTarget" value="${t.targetColor}" style="height:44px;padding:4px"></div>
+      </div>
+      <div class="mt-2">
+        <label style="font-size:12px;font-weight:600;color:var(--text-muted)">INGREDIENTS (ml per litre)</label>
+        <div id="tIngredients"></div>
+        <button class="btn btn-sm mt-1" onclick="Tinting.addIngRow()">➕ Add Ingredient</button>
+      </div>
+      <div class="form-group mt-2"><label>Notes</label><textarea class="form-control" id="tNotes">${Utils.escape(t.notes||'')}</textarea></div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="Tinting.submit('${t.id}',${isNew})">💾 Save</button>
+    `,'lg');
+    window._tIng = t.ingredients||[];
+    this.renderIngRows();
+  },
+  renderIngRows(){
+    const el = document.getElementById('tIngredients');
+    el.innerHTML = window._tIng.map((ing,i)=>`
+      <div class="form-row" style="margin-top:6px">
+        <input class="form-control" style="flex:2" placeholder="Colorant name" value="${Utils.escape(ing.name)}" oninput="Tinting.updateIng(${i},'name',this.value)">
+        <input type="number" class="form-control" style="flex:1" placeholder="ml" value="${ing.ml}" oninput="Tinting.updateIng(${i},'ml',this.value)">
+        <button class="btn btn-sm btn-danger" onclick="Tinting.removeIng(${i})">✕</button>
+      </div>`).join('');
+  },
+  addIngRow(){ window._tIng.push({name:'',ml:0}); this.renderIngRows(); },
+  removeIng(i){ window._tIng.splice(i,1); this.renderIngRows(); },
+  updateIng(i,k,v){ window._tIng[i][k] = k==='ml'?Number(v):v; },
+  submit(id, isNew){
+    const name = document.getElementById('tName').value.trim();
+    if(!name){ UI.toast('Name required','error'); return; }
+    const data = {
+      id,name,
+      baseColor:document.getElementById('tBase').value,
+      targetColor:document.getElementById('tTarget').value,
+      ingredients:window._tIng.filter(i=>i.name),
+      notes:document.getElementById('tNotes').value
+    };
+    const list = this.list();
+    if(isNew) list.push(data);
+    else{ const i = list.findIndex(x=>x.id===id); list[i] = {...list[i],...data}; }
+    this.save(list);
+    UI.closeModal();
+    UI.toast(isNew?'Formula added':'Formula updated','success');
+    Activity.log(`${isNew?'Added':'Updated'} tint formula: ${name}`,'product');
+    this.render();
+  },
+  delete(id){
+    if(!Utils.confirm('Delete this formula?')) return;
+    this.save(this.list().filter(x=>x.id!==id));
+    UI.toast('Formula deleted','success');
+    this.render();
+  },
+  render(){
+    const list = this.list();
+    const el = document.getElementById('tintGrid');
+    if(!list.length){ el.innerHTML = '<div class="empty"><i>🧪</i><h3>No formulas yet</h3><p>Create tinting recipes</p></div>'; return; }
+    el.innerHTML = list.map(t=>`
+      <div class="tint-card">
+        <div class="tint-preview" style="background:linear-gradient(135deg,${t.baseColor},${t.targetColor})">${Utils.escape(t.name)}</div>
+        <div style="font-size:12px;color:var(--text-muted)">Base: ${t.baseColor} → Target: ${t.targetColor}</div>
+        <div class="tint-ingredients">
+          ${t.ingredients.map(i=>`<div class="tint-ing"><span>${Utils.escape(i.name)}</span><strong>${i.ml} ml</strong></div>`).join('')}
+        </div>
+        <div class="form-row mt-2">
+          <button class="btn btn-sm" style="flex:1" onclick="Tinting.openForm('${t.id}')">✏️ Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="Tinting.delete('${t.id}')">🗑️</button>
+        </div>
+      </div>`).join('');
+  }
+};
+
+/* ---------- CUSTOMERS MODULE ---------- */
+const Customers = {
+  list(){ return DB.get('customers',[]); },
+  save(l){ DB.set('customers',l); },
+  openForm(id){
+    const list = this.list();
+    const c = id ? list.find(x=>x.id===id) : {id:Utils.uid(),name:'',phone:'',email:'',address:'',city:'',gst:'',opening:0};
+    const isNew = !id;
+    UI.openModal(isNew?'Add Customer':'Edit Customer',`
+      <div class="form-grid">
+        <div class="form-group"><label>Name *</label><input class="form-control" id="cName" value="${Utils.escape(c.name)}"></div>
+        <div class="form-group"><label>Phone</label><input class="form-control" id="cPhone" value="${Utils.escape(c.phone)}"></div>
+        <div class="form-group"><label>Email</label><input class="form-control" id="cEmail" value="${Utils.escape(c.email)}"></div>
+        <div class="form-group"><label>GSTIN</label><input class="form-control" id="cGst" value="${Utils.escape(c.gst)}"></div>
+        <div class="form-group"><label>City</label><input class="form-control" id="cCity" value="${Utils.escape(c.city)}"></div>
+        <div class="form-group"><label>Opening Balance</label><input type="number" class="form-control" id="cOpening" value="${c.opening}" step="0.01"></div>
+      </div>
+      <div class="form-group mt-2"><label>Address</label><textarea class="form-control" id="cAddr">${Utils.escape(c.address)}</textarea></div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      ${id?`<button class="btn btn-danger" onclick="Customers.delete('${id}')">🗑️ Delete</button>`:''}
+      <button class="btn btn-primary" onclick="Customers.submit('${c.id}',${isNew})">💾 Save</button>
+    `);
+  },
+  submit(id, isNew){
+    const name = document.getElementById('cName').value.trim();
+    if(!name){ UI.toast('Name required','error'); return; }
+    const data = {
+      id,name,
+      phone:document.getElementById('cPhone').value,
+      email:document.getElementById('cEmail').value,
+      gst:document.getElementById('cGst').value,
+      city:document.getElementById('cCity').value,
+      opening:Utils.num(document.getElementById('cOpening').value),
+      address:document.getElementById('cAddr').value
+    };
+    const list = this.list();
+    if(isNew) list.push(data);
+    else{ const i = list.findIndex(x=>x.id===id); list[i] = {...list[i],...data}; }
+    this.save(list);
+    UI.closeModal();
+    UI.toast(isNew?'Customer added':'Customer updated','success');
+    Activity.log(`${isNew?'Added':'Updated'} customer: ${name}`,'customer');
+    this.render();
+    POS.loadCustomerOptions();
+  },
+  delete(id){
+    if(!Utils.confirm('Delete this customer?')) return;
+    this.save(this.list().filter(x=>x.id!==id));
+    UI.closeModal();
+    UI.toast('Customer deleted','success');
+    this.render();
+  },
+  balance(id){
+    const sales = Sales.list().filter(s=>s.customerId===id);
+    const totalSales = sales.reduce((s,x)=>s+x.total,0);
+    const totalPaid = sales.reduce((s,x)=>s+(x.paid||0),0);
+    const c = this.list().find(x=>x.id===id);
+    return (c?.opening||0) + totalSales - totalPaid;
+  },
+  totalPurchases(id){
+    return Sales.list().filter(s=>s.customerId===id).reduce((s,x)=>s+x.total,0);
+  },
+  render(){
+    const list = this.list();
+    const search = (document.getElementById('custSearch')?.value||'').toLowerCase();
+    const filtered = list.filter(c=>!search || c.name.toLowerCase().includes(search) || (c.phone||'').includes(search));
+    const tbody = document.querySelector('#custTable tbody');
+    if(!filtered.length){ tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><i>👥</i><h3>No customers</h3></div></td></tr>'; return; }
+    tbody.innerHTML = filtered.map(c=>{
+      const bal = this.balance(c.id);
+      const tot = this.totalPurchases(c.id);
+      return `<tr>
+        <td><strong>${Utils.escape(c.name)}</strong></td>
+        <td>${Utils.escape(c.phone||'-')}</td>
+        <td>${Utils.escape(c.email||'-')}</td>
+        <td>${Utils.escape(c.city||'-')}</td>
+        <td><span class="badge ${bal>0?'badge-danger':'badge-success'}">${Utils.fmt(bal)}</span></td>
+        <td>${Utils.fmt(tot)}</td>
+        <td>
+          <button class="btn btn-sm" onclick="Customers.openForm('${c.id}')">✏️</button>
+        </td>
+      </tr>`;
+    }).join('');
+  },
+  exportCSV(){
+    const list = this.list();
+    if(!list.length){ UI.toast('No data','warn'); return; }
+    const rows = list.map(c=>({Name:c.name,Phone:c.phone,Email:c.email,City:c.city,Balance:this.balance(c.id),TotalPurchases:this.totalPurchases(c.id)}));
+    Utils.download('customers.csv',Utils.toCSV(rows),'text/csv');
+  }
+};
+
+/* ---------- SUPPLIERS MODULE ---------- */
+const Suppliers = {
+  list(){ return DB.get('suppliers',[]); },
+  save(l){ DB.set('suppliers',l); },
+  openForm(id){
+    const list = this.list();
+    const s = id ? list.find(x=>x.id===id) : {id:Utils.uid(),name:'',company:'',phone:'',email:'',address:'',city:'',gst:'',opening:0};
+    const isNew = !id;
+    UI.openModal(isNew?'Add Supplier':'Edit Supplier',`
+      <div class="form-grid">
+        <div class="form-group"><label>Name *</label><input class="form-control" id="sName" value="${Utils.escape(s.name)}"></div>
+        <div class="form-group"><label>Company</label><input class="form-control" id="sCompany" value="${Utils.escape(s.company)}"></div>
+        <div class="form-group"><label>Phone</label><input class="form-control" id="sPhone" value="${Utils.escape(s.phone)}"></div>
+        <div class="form-group"><label>Email</label><input class="form-control" id="sEmail" value="${Utils.escape(s.email)}"></div>
+        <div class="form-group"><label>GSTIN</label><input class="form-control" id="sGst" value="${Utils.escape(s.gst)}"></div>
+        <div class="form-group"><label>City</label><input class="form-control" id="sCity" value="${Utils.escape(s.city)}"></div>
+        <div class="form-group"><label>Opening Balance</label><input type="number" class="form-control" id="sOpening" value="${s.opening}" step="0.01"></div>
+      </div>
+      <div class="form-group mt-2"><label>Address</label><textarea class="form-control" id="sAddr">${Utils.escape(s.address)}</textarea></div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      ${id?`<button class="btn btn-danger" onclick="Suppliers.delete('${id}')">🗑️ Delete</button>`:''}
+      <button class="btn btn-primary" onclick="Suppliers.submit('${s.id}',${isNew})">💾 Save</button>
+    `);
+  },
+  submit(id, isNew){
+    const name = document.getElementById('sName').value.trim();
+    if(!name){ UI.toast('Name required','error'); return; }
+    const data = {
+      id,name,
+      company:document.getElementById('sCompany').value,
+      phone:document.getElementById('sPhone').value,
+      email:document.getElementById('sEmail').value,
+      gst:document.getElementById('sGst').value,
+      city:document.getElementById('sCity').value,
+      opening:Utils.num(document.getElementById('sOpening').value),
+      address:document.getElementById('sAddr').value
+    };
+    const list = this.list();
+    if(isNew) list.push(data);
+    else{ const i = list.findIndex(x=>x.id===id); list[i] = {...list[i],...data}; }
+    this.save(list);
+    UI.closeModal();
+    UI.toast(isNew?'Supplier added':'Supplier updated','success');
+    Activity.log(`${isNew?'Added':'Updated'} supplier: ${name}`,'info');
+    this.render();
+  },
+  delete(id){
+    if(!Utils.confirm('Delete this supplier?')) return;
+    this.save(this.list().filter(x=>x.id!==id));
+    UI.closeModal();
+    UI.toast('Supplier deleted','success');
+    this.render();
+  },
+  balance(id){
+    const pur = Purchases.list().filter(p=>p.supplierId===id);
+    const total = pur.reduce((s,x)=>s+x.total,0);
+    const paid = pur.reduce((s,x)=>s+(x.paid||0),0);
+    const s = this.list().find(x=>x.id===id);
+    return (s?.opening||0) + total - paid;
+  },
+  render(){
+    const list = this.list();
+    const search = (document.getElementById('supSearch')?.value||'').toLowerCase();
+    const filtered = list.filter(s=>!search || s.name.toLowerCase().includes(search) || (s.company||'').toLowerCase().includes(search));
+    const tbody = document.querySelector('#supTable tbody');
+    if(!filtered.length){ tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><i>🚚</i><h3>No suppliers</h3></div></td></tr>'; return; }
+    tbody.innerHTML = filtered.map(s=>{
+      const bal = this.balance(s.id);
+      return `<tr>
+        <td><strong>${Utils.escape(s.name)}</strong></td>
+        <td>${Utils.escape(s.company||'-')}</td>
+        <td>${Utils.escape(s.phone||'-')}</td>
+        <td>${Utils.escape(s.email||'-')}</td>
+        <td>${Utils.escape(s.city||'-')}</td>
+        <td><span class="badge ${bal>0?'badge-danger':'badge-success'}">${Utils.fmt(bal)}</span></td>
+        <td><button class="btn btn-sm" onclick="Suppliers.openForm('${s.id}')">✏️</button></td>
+      </tr>`;
+    }).join('');
+  }
+};
+
+/* ---------- EMPLOYEES MODULE ---------- */
+const Employees = {
+  list(){ return DB.get('employees',[]); },
+  save(l){ DB.set('employees',l); },
+  openForm(id){
+    const list = this.list();
+    const e = id ? list.find(x=>x.id===id) : {id:Utils.uid(),name:'',role:'Sales',phone:'',email:'',salary:0,joinDate:Utils.today(),address:''};
+    const isNew = !id;
+    UI.openModal(isNew?'Add Employee':'Edit Employee',`
+      <div class="form-grid">
+        <div class="form-group"><label>Name *</label><input class="form-control" id="eName" value="${Utils.escape(e.name)}"></div>
+        <div class="form-group"><label>Role</label>
+          <select class="form-control" id="eRole">
+            ${['Sales','Manager','Accountant','Helper','Delivery','Tinter','Admin'].map(r=>`<option ${r===e.role?'selected':''}>${r}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>Phone</label><input class="form-control" id="ePhone" value="${Utils.escape(e.phone)}"></div>
+        <div class="form-group"><label>Email</label><input class="form-control" id="eEmail" value="${Utils.escape(e.email)}"></div>
+        <div class="form-group"><label>Salary (Monthly)</label><input type="number" class="form-control" id="eSalary" value="${e.salary}"></div>
+        <div class="form-group"><label>Join Date</label><input type="date" class="form-control" id="eJoin" value="${e.joinDate}"></div>
+      </div>
+      <div class="form-group mt-2"><label>Address</label><textarea class="form-control" id="eAddr">${Utils.escape(e.address)}</textarea></div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      ${id?`<button class="btn btn-danger" onclick="Employees.delete('${id}')">🗑️ Delete</button>`:''}
+      <button class="btn btn-primary" onclick="Employees.submit('${e.id}',${isNew})">💾 Save</button>
+    `);
+  },
+  submit(id, isNew){
+    const name = document.getElementById('eName').value.trim();
+    if(!name){ UI.toast('Name required','error'); return; }
+    const data = {
+      id,name,
+      role:document.getElementById('eRole').value,
+      phone:document.getElementById('ePhone').value,
+      email:document.getElementById('eEmail').value,
+      salary:Utils.num(document.getElementById('eSalary').value),
+      joinDate:document.getElementById('eJoin').value,
+      address:document.getElementById('eAddr').value
+    };
+    const list = this.list();
+    if(isNew) list.push(data);
+    else{ const i = list.findIndex(x=>x.id===id); list[i] = {...list[i],...data}; }
+    this.save(list);
+    UI.closeModal();
+    UI.toast(isNew?'Employee added':'Employee updated','success');
+    Activity.log(`${isNew?'Added':'Updated'} employee: ${name}`,'info');
+    this.render();
+  },
+  delete(id){
+    if(!Utils.confirm('Delete this employee?')) return;
+    this.save(this.list().filter(x=>x.id!==id));
+    UI.closeModal();
+    UI.toast('Employee deleted','success');
+    this.render();
+  },
+  render(){
+    const list = this.list();
+    const el = document.getElementById('empGrid');
+    if(!list.length){ el.innerHTML = '<div class="empty"><i>👔</i><h3>No employees</h3></div>'; return; }
+    el.innerHTML = list.map(e=>`
+      <div class="card">
+        <div style="display:flex;gap:14px;align-items:center">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--grad-accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700">${(e.name[0]||'?').toUpperCase()}</div>
+          <div style="flex:1">
+            <div style="font-weight:700;font-size:16px">${Utils.escape(e.name)}</div>
+            <div style="font-size:12px;color:var(--text-muted)">${Utils.escape(e.role)} · Since ${Utils.date(e.joinDate)}</div>
+          </div>
+        </div>
+        <div class="mt-2" style="font-size:13px">
+          <div>📞 ${Utils.escape(e.phone||'-')}</div>
+          <div>✉️ ${Utils.escape(e.email||'-')}</div>
+          <div>💰 ${Utils.fmt(e.salary)}/month</div>
+        </div>
+        <div class="form-row mt-2">
+          <button class="btn btn-sm" style="flex:1" onclick="Employees.openForm('${e.id}')">✏️ Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="Employees.delete('${e.id}')">🗑️</button>
+        </div>
+      </div>`).join('');
+  }
+};
+
+/* ---------- SALES MODULE ---------- */
+const Sales = {
+  list(){ return DB.get('sales',[]); },
+  save(l){ DB.set('sales',l); },
+  nextInvoice(){
+    const s = Settings.get();
+    const list = this.list();
+    const n = list.length + 1;
+    return s.invPrefix + String(n).padStart(4,'0');
+  },
+  view(id){
+    const s = this.list().find(x=>x.id===id);
+    if(!s) return;
+    const shop = Settings.get();
+    const cust = Customers.list().find(c=>c.id===s.customerId);
+    const html = `
+      <div class="invoice" id="invoicePrint">
+        <div class="invoice-header">
+          <div>
+            <div class="invoice-title">🎨 ${Utils.escape(shop.shopName)}</div>
+            <div style="font-size:12px;color:#6b7280">${Utils.escape(shop.tagline||'')}</div>
+            <div style="font-size:12px;margin-top:8px;white-space:pre-line">${Utils.escape(shop.address)}<br>📞 ${Utils.escape(shop.phone)} · ✉️ ${Utils.escape(shop.email)}</div>
+            <div style="font-size:12px">GSTIN: ${Utils.escape(shop.gstin)}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:24px;font-weight:800;color:#ff5a5f">INVOICE</div>
+            <div style="font-weight:700">${Utils.escape(s.invoiceNo)}</div>
+            <div style="font-size:12px;color:#6b7280">${Utils.date(s.date)}</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:20px">
+          <div>
+            <div style="font-size:11px;color:#6b7280;text-transform:uppercase;font-weight:700">Bill To</div>
+            <div style="font-weight:700">${Utils.escape(cust?.name||'Walk-in Customer')}</div>
+            <div style="font-size:12px">${Utils.escape(cust?.phone||'')}</div>
+            <div style="font-size:12px;white-space:pre-line">${Utils.escape(cust?.address||'')}</div>
+            ${cust?.gst?`<div style="font-size:12px">GSTIN: ${Utils.escape(cust.gst)}</div>`:''}
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Rate</th><th>Tax</th><th>Total</th></tr></thead>
+          <tbody>
+            ${s.items.map((it,i)=>`<tr>
+              <td>${i+1}</td>
+              <td>${Utils.escape(it.name)}</td>
+              <td>${it.qty} ${it.unit||''}</td>
+              <td>${Utils.fmt(it.price)}</td>
+              <td>${it.gst||0}%</td>
+              <td>${Utils.fmt(it.qty*it.price)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="display:flex;justify-content:flex-end">
+          <div style="min-width:280px">
+            <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Subtotal</span><span>${Utils.fmt(s.subtotal)}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Discount</span><span>-${Utils.fmt(s.discount)}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Taxable</span><span>${Utils.fmt(s.taxable)}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0"><span>GST</span><span>${Utils.fmt(s.tax)}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:18px;font-weight:800;border-top:2px solid #ff5a5f;margin-top:6px"><span>Total</span><span>${Utils.fmt(s.total)}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Paid (${Utils.escape(s.payment)})</span><span>${Utils.fmt(s.paid||0)}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;font-weight:700;color:#dc2626"><span>Balance</span><span>${Utils.fmt(s.total-(s.paid||0))}</span></div>
+          </div>
+        </div>
+        <div style="margin-top:30px;text-align:center;font-size:12px;color:#6b7280;border-top:1px dashed #e5e7eb;padding-top:14px">
+          Thank you for your business! · ${Utils.escape(shop.shopName)}
+        </div>
+      </div>
+    `;
+    UI.openModal('Invoice '+s.invoiceNo, html, `
+      <button class="btn" onclick="UI.closeModal()">Close</button>
+      <button class="btn btn-primary" onclick="Sales.printInvoice('${s.id}')">🖨️ Print</button>
+    `,'xl');
+  },
+  printInvoice(id){
+    const el = document.getElementById('invoicePrint');
+    const w = window.open('','','width=800,height=900');
+    w.document.write(`<html><head><title>Invoice</title><style>
+      body{font-family:Arial;padding:20px;color:#1f2937}
+      table{width:100%;border-collapse:collapse;margin:20px 0}
+      th,td{border:1px solid #e5e7eb;padding:8px;text-align:left}
+      th{background:#f3f4f6}
+      .invoice-title{font-size:28px;font-weight:800;color:#ff5a5f}
+    </style></head><body>${el.innerHTML}</body></html>`);
+    w.document.close();
+    setTimeout(()=>{w.print();},300);
+  },
+  recordPayment(id){
+    const s = this.list().find(x=>x.id===id);
+    if(!s) return;
+    const bal = s.total - (s.paid||0);
+    UI.openModal('Record Payment',`
+      <p>Invoice: <strong>${s.invoiceNo}</strong></p>
+      <p>Total: <strong>${Utils.fmt(s.total)}</strong></p>
+      <p>Already Paid: <strong>${Utils.fmt(s.paid||0)}</strong></p>
+      <p>Balance: <strong style="color:var(--pink)">${Utils.fmt(bal)}</strong></p>
+      <div class="form-group mt-2"><label>Payment Amount</label><input type="number" class="form-control" id="payAmt" value="${bal}" step="0.01"></div>
+      <div class="form-group mt-1"><label>Mode</label>
+        <select class="form-control" id="payMode">
+          <option>Cash</option><option>Card</option><option>UPI</option><option>Bank</option>
+        </select>
+      </div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="Sales.submitPayment('${id}')">💰 Record</button>
+    `);
+  },
+  submitPayment(id){
+    const amt = Utils.num(document.getElementById('payAmt').value);
+    if(amt<=0){ UI.toast('Invalid amount','error'); return; }
+    const list = this.list();
+    const i = list.findIndex(x=>x.id===id);
+    list[i].paid = (list[i].paid||0) + amt;
+    list[i].payments = list[i].payments||[];
+    list[i].payments.push({amount:amt,mode:document.getElementById('payMode').value,date:Utils.now()});
+    this.save(list);
+    UI.closeModal();
+    UI.toast('Payment recorded','success');
+    Activity.log(`Payment of ${Utils.fmt(amt)} received for ${list[i].invoiceNo}`,'sale');
+    this.render();
+  },
+  delete(id){
+    if(!Utils.confirm('Delete this sale? Stock will be restored.')) return;
+    const list = this.list();
+    const s = list.find(x=>x.id===id);
+    // restore stock
+    const prods = Products.list();
+    s.items.forEach(it=>{
+      const p = prods.find(x=>x.id===it.productId);
+      if(p) p.stock += it.qty;
+    });
+    Products.save(prods);
+    this.save(list.filter(x=>x.id!==id));
+    UI.toast('Sale deleted','success');
+    Activity.log(`Deleted sale: ${s.invoiceNo}`,'sale');
+    this.render();
+  },
+  exportCSV(){
+    const list = this.list();
+    if(!list.length){ UI.toast('No data','warn'); return; }
+    const rows = list.map(s=>{
+      const c = Customers.list().find(x=>x.id===s.customerId);
+      return {Invoice:s.invoiceNo,Date:s.date,Customer:c?.name||'Walk-in',Items:s.items.length,Total:s.total,Paid:s.paid||0,Balance:s.total-(s.paid||0),Payment:s.payment};
+    });
+    Utils.download('sales.csv',Utils.toCSV(rows),'text/csv');
+  },
+  render(){
+    const list = this.list();
+    const today = Utils.today();
+    const thisMonth = today.slice(0,7);
+    const todaySales = list.filter(s=>s.date.slice(0,10)===today);
+    const monthSales = list.filter(s=>s.date.slice(0,7)===thisMonth);
+    const totalRev = list.reduce((s,x)=>s+x.total,0);
+    const totalPending = list.reduce((s,x)=>s+(x.total-(x.paid||0)),0);
+
+    document.getElementById('salesStats').innerHTML = `
+      <div class="stat-card red"><div class="stat-icon red">📊</div><div class="stat-label">Today's Sales</div><div class="stat-value">${Utils.fmt(todaySales.reduce((s,x)=>s+x.total,0))}</div><div class="stat-change up">${todaySales.length} invoices</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue">📅</div><div class="stat-label">This Month</div><div class="stat-value">${Utils.fmt(monthSales.reduce((s,x)=>s+x.total,0))}</div><div class="stat-change up">${monthSales.length} invoices</div></div>
+      <div class="stat-card green"><div class="stat-icon green">💰</div><div class="stat-label">Total Revenue</div><div class="stat-value">${Utils.fmt(totalRev)}</div></div>
+      <div class="stat-card yellow"><div class="stat-icon yellow">⏰</div><div class="stat-label">Pending</div><div class="stat-value">${Utils.fmt(totalPending)}</div></div>
+    `;
+
+    const tbody = document.querySelector('#salesTable tbody');
+    if(!list.length){ tbody.innerHTML = '<tr><td colspan="9"><div class="empty"><i>📤</i><h3>No sales yet</h3></div></td></tr>'; return; }
+    tbody.innerHTML = list.slice().reverse().map(s=>{
+      const c = Customers.list().find(x=>x.id===s.customerId);
+      const bal = s.total - (s.paid||0);
+      const status = bal<=0?'<span class="badge badge-success">Paid</span>':(s.paid||0)>0?'<span class="badge badge-warn">Partial</span>':'<span class="badge badge-danger">Unpaid</span>';
+      return `<tr>
+        <td><strong>${Utils.escape(s.invoiceNo)}</strong></td>
+        <td>${Utils.date(s.date)}</td>
+        <td>${Utils.escape(c?.name||'Walk-in')}</td>
+        <td>${s.items.length}</td>
+        <td><strong>${Utils.fmt(s.total)}</strong></td>
+        <td>${Utils.fmt(s.paid||0)}</td>
+        <td style="color:${bal>0?'var(--pink)':'var(--green)'}">${Utils.fmt(bal)}</td>
+        <td>${status}</td>
+        <td>
+          <button class="btn btn-sm" onclick="Sales.view('${s.id}')" title="View">👁️</button>
+          ${bal>0?`<button class="btn btn-sm btn-success" onclick="Sales.recordPayment('${s.id}')" title="Payment">💰</button>`:''}
+          <button class="btn btn-sm btn-danger" onclick="Sales.delete('${s.id}')" title="Delete">🗑️</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+};
+
+/* ---------- PURCHASES MODULE ---------- */
+const Purchases = {
+  list(){ return DB.get('purchases',[]); },
+  save(l){ DB.set('purchases',l); },
+  openForm(id){
+    const list = this.list();
+    const p = id ? list.find(x=>x.id===id) : {
+      id:Utils.uid(), billNo:'PB-'+(list.length+1), date:Utils.today(),
+      supplierId:'', items:[{productId:'',qty:1,cost:0}], notes:'', paid:0
+    };
+    const isNew = !id;
+    const suppliers = Suppliers.list();
+    const products = Products.list();
+    UI.openModal(isNew?'New Purchase':'Edit Purchase',`
+      <div class="form-grid">
+        <div class="form-group"><label>Bill No</label><input class="form-control" id="puBill" value="${Utils.escape(p.billNo)}"></div>
+        <div class="form-group"><label>Date</label><input type="date" class="form-control" id="puDate" value="${p.date}"></div>
+        <div class="form-group"><label>Supplier *</label>
+          <select class="form-control" id="puSup">
+            <option value="">-- Select --</option>
+            ${suppliers.map(s=>`<option value="${s.id}" ${s.id===p.supplierId?'selected':''}>${Utils.escape(s.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>Amount Paid</label><input type="number" class="form-control" id="puPaid" value="${p.paid}" step="0.01"></div>
+      </div>
+      <div class="mt-2">
+        <label style="font-size:12px;font-weight:600;color:var(--text-muted)">ITEMS</label>
+        <div id="puItems"></div>
+        <button class="btn btn-sm mt-1" onclick="Purchases.addItem()">➕ Add Item</button>
+      </div>
+      <div class="form-group mt-2"><label>Notes</label><textarea class="form-control" id="puNotes">${Utils.escape(p.notes)}</textarea></div>
+      <div class="mt-2" style="font-size:16px;font-weight:700;text-align:right">Total: <span id="puTotal">${Utils.fmt(0)}</span></div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="Purchases.submit('${p.id}',${isNew})">💾 Save</button>
+    `,'lg');
+    window._puItems = p.items.map(i=>({...i}));
+    window._puProducts = products;
+    this.renderItems();
+  },
+  renderItems(){
+    const el = document.getElementById('puItems');
+    const prods = window._puProducts;
+    el.innerHTML = window._puItems.map((it,i)=>`
+      <div class="form-row" style="margin-top:6px;align-items:end">
+        <div class="form-group" style="flex:3"><label>Product</label>
+          <select class="form-control" onchange="Purchases.updateItem(${i},'productId',this.value);Purchases.pickPrice(${i})">
+            <option value="">-- Select --</option>
+            ${prods.map(p=>`<option value="${p.id}" ${p.id===it.productId?'selected':''}>${Utils.escape(p.name)} (${Utils.escape(p.size||'')})</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group" style="flex:1"><label>Qty</label><input type="number" class="form-control" value="${it.qty}" oninput="Purchases.updateItem(${i},'qty',this.value)"></div>
+        <div class="form-group" style="flex:1"><label>Cost</label><input type="number" class="form-control" value="${it.cost}" step="0.01" oninput="Purchases.updateItem(${i},'cost',this.value)"></div>
+        <div class="form-group"><button class="btn btn-sm btn-danger" onclick="Purchases.removeItem(${i})">✕</button></div>
+      </div>`).join('');
+    this.updateTotal();
+  },
+  pickPrice(i){
+    const it = window._puItems[i];
+    const p = window._puProducts.find(x=>x.id===it.productId);
+    if(p){ it.cost = p.cost; this.renderItems(); }
+  },
+  addItem(){ window._puItems.push({productId:'',qty:1,cost:0}); this.renderItems(); },
+  removeItem(i){ window._puItems.splice(i,1); this.renderItems(); },
+  updateItem(i,k,v){ window._puItems[i][k] = (k==='qty'||k==='cost')?Number(v):v; this.updateTotal(); },
+  updateTotal(){
+    const total = window._puItems.reduce((s,it)=>s+it.qty*it.cost,0);
+    const el = document.getElementById('puTotal');
+    if(el) el.textContent = Utils.fmt(total);
+  },
+  submit(id, isNew){
+    const supplierId = document.getElementById('puSup').value;
+    if(!supplierId){ UI.toast('Select supplier','error'); return; }
+    const items = window._puItems.filter(i=>i.productId && i.qty>0);
+    if(!items.length){ UI.toast('Add at least one item','error'); return; }
+    const total = items.reduce((s,it)=>s+it.qty*it.cost,0);
+    const data = {
+      id,
+      billNo:document.getElementById('puBill').value,
+      date:document.getElementById('puDate').value,
+      supplierId, items, total,
+      paid:Utils.num(document.getElementById('puPaid').value),
+      notes:document.getElementById('puNotes').value
+    };
+    const list = this.list();
+    if(isNew){
+      // update stock
+      const prods = Products.list();
+      items.forEach(it=>{
+        const p = prods.find(x=>x.id===it.productId);
+        if(p) p.stock += it.qty;
+      });
+      Products.save(prods);
+      list.push(data);
+    } else {
+      const i = list.findIndex(x=>x.id===id);
+      list[i] = {...list[i],...data};
+    }
+    this.save(list);
+    UI.closeModal();
+    UI.toast(isNew?'Purchase added':'Purchase updated','success');
+    Activity.log(`${isNew?'Added':'Updated'} purchase: ${data.billNo}`,'purchase');
+    this.render();
+    Inventory.render();
+  },
+  delete(id){
+    if(!Utils.confirm('Delete this purchase? Stock will be reversed.')) return;
+    const list = this.list();
+    const p = list.find(x=>x.id===id);
+    const prods = Products.list();
+    p.items.forEach(it=>{
+      const pr = prods.find(x=>x.id===it.productId);
+      if(pr) pr.stock -= it.qty;
+    });
+    Products.save(prods);
+    this.save(list.filter(x=>x.id!==id));
+    UI.toast('Purchase deleted','success');
+    Activity.log(`Deleted purchase: ${p.billNo}`,'purchase');
+    this.render();
+  },
+  render(){
+    const list = this.list();
+    const total = list.reduce((s,x)=>s+x.total,0);
+    const paid = list.reduce((s,x)=>s+(x.paid||0),0);
+    document.getElementById('purStats').innerHTML = `
+      <div class="stat-card blue"><div class="stat-icon blue">📥</div><div class="stat-label">Total Purchases</div><div class="stat-value">${list.length}</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple">💎</div><div class="stat-label">Purchase Value</div><div class="stat-value">${Utils.fmt(total)}</div></div>
+      <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-label">Paid</div><div class="stat-value">${Utils.fmt(paid)}</div></div>
+      <div class="stat-card yellow"><div class="stat-icon yellow">⏰</div><div class="stat-label">Payable</div><div class="stat-value">${Utils.fmt(total-paid)}</div></div>
+    `;
+    const tbody = document.querySelector('#purTable tbody');
+    if(!list.length){ tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><i>📥</i><h3>No purchases</h3></div></td></tr>'; return; }
+    tbody.innerHTML = list.slice().reverse().map(p=>{
+      const s = Suppliers.list().find(x=>x.id===p.supplierId);
+      const bal = p.total - (p.paid||0);
+      const status = bal<=0?'<span class="badge badge-success">Paid</span>':(p.paid||0)>0?'<span class="badge badge-warn">Partial</span>':'<span class="badge badge-danger">Unpaid</span>';
+      return `<tr>
+        <td><strong>${Utils.escape(p.billNo)}</strong></td>
+        <td>${Utils.date(p.date)}</td>
+        <td>${Utils.escape(s?.name||'-')}</td>
+        <td>${p.items.length}</td>
+        <td><strong>${Utils.fmt(p.total)}</strong></td>
+        <td>${status}</td>
+        <td>
+          <button class="btn btn-sm" onclick="Purchases.openForm('${p.id}')">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="Purchases.delete('${p.id}')">🗑️</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+};
+
+/* ---------- EXPENSES MODULE ---------- */
+const Expenses = {
+  categories:['Rent','Salary','Electricity','Transport','Marketing','Maintenance','Misc','Office','Travel','Other'],
+  list(){ return DB.get('expenses',[]); },
+  save(l){ DB.set('expenses',l); },
+  openForm(id){
+    const list = this.list();
+    const e = id ? list.find(x=>x.id===id) : {id:Utils.uid(),date:Utils.today(),category:'Misc',description:'',amount:0,paidVia:'Cash'};
+    const isNew = !id;
+    UI.openModal(isNew?'Add Expense':'Edit Expense',`
+      <div class="form-grid">
+        <div class="form-group"><label>Date</label><input type="date" class="form-control" id="exDate" value="${e.date}"></div>
+        <div class="form-group"><label>Category</label>
+          <select class="form-control" id="exCat">
+            ${this.categories.map(c=>`<option ${c===e.category?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>Amount *</label><input type="number" class="form-control" id="exAmt" value="${e.amount}" step="0.01"></div>
+        <div class="form-group"><label>Paid Via</label>
+          <select class="form-control" id="exVia">
+            ${['Cash','Card','UPI','Bank'].map(v=>`<option ${v===e.paidVia?'selected':''}>${v}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-group mt-2"><label>Description</label><textarea class="form-control" id="exDesc">${Utils.escape(e.description)}</textarea></div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      ${id?`<button class="btn btn-danger" onclick="Expenses.delete('${id}')">🗑️ Delete</button>`:''}
+      <button class="btn btn-primary" onclick="Expenses.submit('${e.id}',${isNew})">💾 Save</button>
+    `);
+  },
+  submit(id, isNew){
+    const amount = Utils.num(document.getElementById('exAmt').value);
+    if(amount<=0){ UI.toast('Enter valid amount','error'); return; }
+    const data = {
+      id,
+      date:document.getElementById('exDate').value,
+      category:document.getElementById('exCat').value,
+      amount,
+      paidVia:document.getElementById('exVia').value,
+      description:document.getElementById('exDesc').value
+    };
+    const list = this.list();
+    if(isNew) list.push(data);
+    else{ const i = list.findIndex(x=>x.id===id); list[i] = {...list[i],...data}; }
+    this.save(list);
+    UI.closeModal();
+    UI.toast(isNew?'Expense added':'Expense updated','success');
+    Activity.log(`${isNew?'Added':'Updated'} expense: ${data.category} ${Utils.fmt(data.amount)}`,'expense');
+    this.render();
+  },
+  delete(id){
+    if(!Utils.confirm('Delete this expense?')) return;
+    this.save(this.list().filter(x=>x.id!==id));
+    UI.closeModal();
+    UI.toast('Expense deleted','success');
+    this.render();
+  },
+  render(){
+    const list = this.list();
+    const thisMonth = Utils.today().slice(0,7);
+    const month = list.filter(e=>e.date.slice(0,7)===thisMonth);
+    const total = list.reduce((s,x)=>s+x.amount,0);
+    const monthTotal = month.reduce((s,x)=>s+x.amount,0);
+    const byCat = {};
+    list.forEach(e=>{ byCat[e.category] = (byCat[e.category]||0)+e.amount; });
+    const topCat = Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
+
+    document.getElementById('expStats').innerHTML = `
+      <div class="stat-card pink"><div class="stat-icon pink">💸</div><div class="stat-label">Total Expenses</div><div class="stat-value">${Utils.fmt(total)}</div></div>
+      <div class="stat-card yellow"><div class="stat-icon yellow">📅</div><div class="stat-label">This Month</div><div class="stat-value">${Utils.fmt(monthTotal)}</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple">📊</div><div class="stat-label">Entries</div><div class="stat-value">${list.length}</div></div>
+      <div class="stat-card red"><div class="stat-icon red">🏆</div><div class="stat-label">Top Category</div><div class="stat-value" style="font-size:18px">${topCat?topCat[0]:'-'}</div></div>
+    `;
+    const tbody = document.querySelector('#expTable tbody');
+    if(!list.length){ tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><i>💸</i><h3>No expenses</h3></div></td></tr>'; return; }
+    tbody.innerHTML = list.slice().reverse().map(e=>`
+      <tr>
+        <td>${Utils.date(e.date)}</td>
+        <td><span class="badge badge-purple">${Utils.escape(e.category)}</span></td>
+        <td>${Utils.escape(e.description||'-')}</td>
+        <td><strong>${Utils.fmt(e.amount)}</strong></td>
+        <td>${Utils.escape(e.paidVia)}</td>
+        <td>
+          <button class="btn btn-sm" onclick="Expenses.openForm('${e.id}')">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="Expenses.delete('${e.id}')">🗑️</button>
+        </td>
+      </tr>`).join('');
+  }
+};
+
+/* ---------- POS MODULE ---------- */
+const POS = {
+  cart:[],
+  render(){
+    // categories
+    const cats = [...new Set(Products.list().map(p=>p.category))];
+    const sel = document.getElementById('posCategory');
+    sel.innerHTML = '<option value="">All Categories</option>' + cats.map(c=>`<option>${c}</option>`).join('');
+    this.loadCustomerOptions();
+    this.renderProducts();
+    this.renderCart();
+    document.getElementById('invoiceNo').textContent = Sales.nextInvoice();
+  },
+  loadCustomerOptions(){
+    const sel = document.getElementById('posCustomer');
+    if(!sel) return;
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Walk-in Customer</option>' +
+      Customers.list().map(c=>`<option value="${c.id}">${Utils.escape(c.name)} ${c.phone?'· '+c.phone:''}</option>`).join('');
+    sel.value = current;
+  },
+  renderProducts(){
+    const search = (document.getElementById('posSearch')?.value||'').toLowerCase();
+    const cat = document.getElementById('posCategory')?.value||'';
+    let list = Products.list();
+    if(cat) list = list.filter(p=>p.category===cat);
+    if(search) list = list.filter(p=>p.name.toLowerCase().includes(search)||(p.barcode||'').toLowerCase().includes(search)||(p.sku||'').toLowerCase().includes(search));
+    const el = document.getElementById('posProductGrid');
+    if(!list.length){ el.innerHTML = '<div class="empty"><i>🎨</i><h3>No products found</h3></div>'; return; }
+    el.innerHTML = list.map(p=>`
+      <div class="product-card ${p.stock<=0?'out-stock':p.stock<=p.reorder?'low-stock':''}" onclick="POS.addToCart('${p.id}')">
+        <div class="stock">${p.stock} ${p.unit}</div>
+        <div class="swatch" style="background:${p.color||'var(--grad-primary)'}">🎨</div>
+        <div class="name">${Utils.escape(p.name)}</div>
+        <div class="meta">${Utils.escape(p.size||'')} · ${Utils.escape(p.brand||'')}</div>
+        <div class="price">${Utils.fmt(p.price)}</div>
+      </div>`).join('');
+  },
+  addToCart(id){
+    const p = Products.list().find(x=>x.id===id);
+    if(!p || p.stock<=0){ UI.toast('Out of stock','warn'); return; }
+    const existing = this.cart.find(c=>c.productId===id);
+    if(existing){
+      if(existing.qty >= p.stock){ UI.toast('Max stock reached','warn'); return; }
+      existing.qty++;
+    } else {
+      this.cart.push({productId:id,name:p.name,price:p.price,cost:p.cost,qty:1,unit:p.unit,gst:p.gst,color:p.color});
+    }
+    this.renderCart();
+  },
+  removeFromCart(i){ this.cart.splice(i,1); this.renderCart(); },
+  updateQty(i,v){
+    const p = Products.list().find(x=>x.id===this.cart[i].productId);
+    const qty = Math.max(1, Math.min(Number(v)||1, p?p.stock:9999));
+    this.cart[i].qty = qty;
+    this.renderCart();
+  },
+  updatePrice(i,v){ this.cart[i].price = Utils.num(v); this.renderCart(); },
+  clearCart(){
+    if(this.cart.length && !Utils.confirm('Clear cart?')) return;
+    this.cart = [];
+    document.getElementById('cartDiscount').value = 0;
+    this.renderCart();
+  },
+  renderCart(){
+    const el = document.getElementById('cartItems');
+    if(!this.cart.length){ el.innerHTML = '<div class="empty" style="padding:30px"><i>🛒</i><h3>Cart is empty</h3><p>Click products to add</p></div>'; }
+    else {
+      el.innerHTML = this.cart.map((it,i)=>`
+        <div class="cart-item">
+          <div>
+            <div class="ci-name"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${it.color||'#ccc'};margin-right:6px"></span>${Utils.escape(it.name)}</div>
+            <div class="ci-meta">${Utils.fmt(it.price)} × <input type="number" value="${it.price}" style="width:70px;padding:2px;border:1px solid var(--border);border-radius:4px" oninput="POS.updatePrice(${i},this.value)"></div>
+          </div>
+          <div class="qty-ctrl">
+            <button onclick="POS.updateQty(${i},${it.qty-1})">−</button>
+            <input type="number" value="${it.qty}" oninput="POS.updateQty(${i},this.value)">
+            <button onclick="POS.updateQty(${i},${it.qty+1})">+</button>
+          </div>
+          <div>
+            <div class="ci-total">${Utils.fmt(it.qty*it.price)}</div>
+            <button class="btn btn-sm btn-danger" style="margin-top:4px;padding:2px 8px" onclick="POS.removeFromCart(${i})">✕</button>
+          </div>
+        </div>`).join('');
+    }
+    this.updateTotals();
+  },
+  updateTotals(){
+    const subtotal = this.cart.reduce((s,it)=>s+it.qty*it.price,0);
+    const discount = Utils.num(document.getElementById('cartDiscount').value);
+    const taxable = Math.max(0, subtotal - discount);
+    const gstRate = Settings.get().gst;
+    document.getElementById('gstRate').textContent = gstRate;
+    const tax = taxable * gstRate / 100;
+    const total = taxable + tax;
+    document.getElementById('cartSubtotal').textContent = Utils.fmt(subtotal);
+    document.getElementById('cartTax').textContent = Utils.fmt(tax);
+    document.getElementById('cartTotal').textContent = Utils.fmt(total);
+  },
+  checkout(){
+    if(!this.cart.length){ UI.toast('Cart is empty','warn'); return; }
+    const subtotal = this.cart.reduce((s,it)=>s+it.qty*it.price,0);
+    const discount = Utils.num(document.getElementById('cartDiscount').value);
+    const taxable = Math.max(0, subtotal - discount);
+    const gstRate = Settings.get().gst;
+    const tax = taxable * gstRate / 100;
+    const total = taxable + tax;
+    const payment = document.getElementById('posPayment').value;
+    const paid = payment==='Credit' ? 0 : total;
+
+    const sale = {
+      id:Utils.uid(),
+      invoiceNo:Sales.nextInvoice(),
+      date:Utils.now(),
+      customerId:document.getElementById('posCustomer').value,
+      items:this.cart.map(c=>({...c})),
+      subtotal, discount, taxable, tax, gstRate, total, paid, payment,
+      payments: paid>0 ? [{amount:paid,mode:payment,date:Utils.now()}] : []
+    };
+    // save sale
+    const list = Sales.list();
+    list.push(sale);
+    Sales.save(list);
+    // reduce stock
+    const prods = Products.list();
+    this.cart.forEach(it=>{
+      const p = prods.find(x=>x.id===it.productId);
+      if(p) p.stock -= it.qty;
+    });
+    Products.save(prods);
+
+    const cust = Customers.list().find(c=>c.id===sale.customerId);
+    Activity.log(`Sale ${sale.invoiceNo} - ${Utils.fmt(total)} to ${cust?.name||'Walk-in'}`,'sale');
+    if(total - paid > 0){
+      Notif.push('Credit Sale',`${sale.invoiceNo} - Pending ${Utils.fmt(total-paid)}`,'warn');
+    }
+
+    UI.toast('Sale completed! 🎉','success');
+    this.cart = [];
+    document.getElementById('cartDiscount').value = 0;
+    this.renderCart();
+    this.renderProducts();
+    document.getElementById('invoiceNo').textContent = Sales.nextInvoice();
+    // auto print
+    if(Utils.confirm('Print invoice?')) setTimeout(()=>Sales.view(sale.id),300);
+  }
+};
+
+/* ---------- LEDGER MODULE ---------- */
+const Ledger = {
+  entries(){
+    const entries = [];
+    Sales.list().forEach(s=>{
+      const c = Customers.list().find(x=>x.id===s.customerId);
+      entries.push({date:s.date,type:'sale',ref:s.invoiceNo,party:c?.name||'Walk-in',debit:s.total,credit:0});
+      (s.payments||[]).forEach(p=>entries.push({date:p.date,type:'payment',ref:s.invoiceNo+' Payment',party:c?.name||'Walk-in',debit:0,credit:p.amount}));
+    });
+    Purchases.list().forEach(p=>{
+      const s = Suppliers.list().find(x=>x.id===p.supplierId);
+      entries.push({date:p.date,type:'purchase',ref:p.billNo,party:s?.name||'-',debit:0,credit:p.total});
+      if(p.paid>0) entries.push({date:p.date,type:'payment',ref:p.billNo+' Payment',party:s?.name||'-',debit:p.paid,credit:0});
+    });
+    Expenses.list().forEach(e=>entries.push({date:e.date,type:'expense',ref:e.category,party:e.description||'-',debit:e.amount,credit:0}));
+    return entries.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  },
+  render(){
+    const from = document.getElementById('ledgerFrom').value;
+    const to = document.getElementById('ledgerTo').value;
+    const type = document.getElementById('ledgerType').value;
+    let entries = this.entries();
+    if(from) entries = entries.filter(e=>e.date.slice(0,10)>=from);
+    if(to) entries = entries.filter(e=>e.date.slice(0,10)<=to);
+    if(type) entries = entries.filter(e=>e.type===type);
+
+    const totalDebit = entries.reduce((s,e)=>s+e.debit,0);
+    const totalCredit = entries.reduce((s,e)=>s+e.credit,0);
+    document.getElementById('ledgerStats').innerHTML = `
+      <div class="stat-card red"><div class="stat-icon red">📥</div><div class="stat-label">Total Debit</div><div class="stat-value">${Utils.fmt(totalDebit)}</div></div>
+      <div class="stat-card green"><div class="stat-icon green">📤</div><div class="stat-label">Total Credit</div><div class="stat-value">${Utils.fmt(totalCredit)}</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue">📊</div><div class="stat-label">Entries</div><div class="stat-value">${entries.length}</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple">⚖️</div><div class="stat-label">Net</div><div class="stat-value">${Utils.fmt(totalDebit-totalCredit)}</div></div>
+    `;
+
+    const tbody = document.querySelector('#ledgerTable tbody');
+    if(!entries.length){ tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><i>📒</i><h3>No entries</h3></div></td></tr>'; return; }
+    let running = 0;
+    tbody.innerHTML = entries.slice().reverse().map(e=>{
+      running += e.debit - e.credit;
+      const typeBadge = {sale:'badge-success',purchase:'badge-info',expense:'badge-danger',payment:'badge-purple'}[e.type]||'badge-info';
+      return `<tr>
+        <td>${Utils.date(e.date)}</td>
+        <td><span class="badge ${typeBadge}">${e.type}</span></td>
+        <td>${Utils.escape(e.ref)}</td>
+        <td>${Utils.escape(e.party)}</td>
+        <td>${e.debit?Utils.fmt(e.debit):'-'}</td>
+        <td>${e.credit?Utils.fmt(e.credit):'-'}</td>
+        <td><strong>${Utils.fmt(running)}</strong></td>
+      </tr>`;
+    }).join('');
+  },
+  exportCSV(){
+    const entries = this.entries();
+    if(!entries.length){ UI.toast('No data','warn'); return; }
+    Utils.download('ledger.csv',Utils.toCSV(entries),'text/csv');
+  }
+};
+
+/* ---------- OUTSTANDING MODULE ---------- */
+const Outstanding = {
+  currentTab:'receivable',
+  switchTab(tab, el){
+    this.currentTab = tab;
+    document.querySelectorAll('#page-outstanding .tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    this.render();
+  },
+  render(){
+    const sales = Sales.list();
+    const pur = Purchases.list();
+    const receivable = sales.reduce((s,x)=>s+(x.total-(x.paid||0)),0);
+    const payable = pur.reduce((s,x)=>s+(x.total-(x.paid||0)),0);
+
+    document.getElementById('outStats').innerHTML = `
+      <div class="stat-card green"><div class="stat-icon green">💰</div><div class="stat-label">Receivable</div><div class="stat-value">${Utils.fmt(receivable)}</div></div>
+      <div class="stat-card pink"><div class="stat-icon pink">💸</div><div class="stat-label">Payable</div><div class="stat-value">${Utils.fmt(payable)}</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue">⚖️</div><div class="stat-label">Net Position</div><div class="stat-value">${Utils.fmt(receivable-payable)}</div></div>
+    `;
+
+    const tbody = document.querySelector('#outTable tbody');
+    if(this.currentTab==='receivable'){
+      const custs = Customers.list().map(c=>{
+        const invs = sales.filter(s=>s.customerId===c.id);
+        const total = invs.reduce((s,x)=>s+x.total,0) + (c.opening||0);
+        const paid = invs.reduce((s,x)=>s+(x.paid||0),0);
+        return {...c, invoices:invs.length, total, paid, balance:total-paid};
+      }).filter(c=>c.balance!==0);
+      if(!custs.length){ tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><i>💰</i><h3>No receivables</h3></div></td></tr>'; return; }
+      tbody.innerHTML = custs.map(c=>`
+        <tr>
+          <td><strong>${Utils.escape(c.name)}</strong></td>
+          <td>${Utils.escape(c.phone||'-')}</td>
+          <td>${c.invoices}</td>
+          <td>${Utils.fmt(c.total)}</td>
+          <td>${Utils.fmt(c.paid)}</td>
+          <td><strong style="color:${c.balance>0?'var(--pink)':'var(--green)'}">${Utils.fmt(c.balance)}</strong></td>
+          <td><button class="btn btn-sm" onclick="Customers.openForm('${c.id}')">👁️</button></td>
+        </tr>`).join('');
+    } else {
+      const sups = Suppliers.list().map(s=>{
+        const invs = pur.filter(p=>p.supplierId===s.id);
+        const total = invs.reduce((s,x)=>s+x.total,0) + (s.opening||0);
+        const paid = invs.reduce((s,x)=>s+(x.paid||0),0);
+        return {...s, invoices:invs.length, total, paid, balance:total-paid};
+      }).filter(s=>s.balance!==0);
+      if(!sups.length){ tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><i>💸</i><h3>No payables</h3></div></td></tr>'; return; }
+      tbody.innerHTML = sups.map(s=>`
+        <tr>
+          <td><strong>${Utils.escape(s.name)}</strong></td>
+          <td>${Utils.escape(s.phone||'-')}</td>
+          <td>${s.invoices}</td>
+          <td>${Utils.fmt(s.total)}</td>
+          <td>${Utils.fmt(s.paid)}</td>
+          <td><strong style="color:${s.balance>0?'var(--pink)':'var(--green)'}">${Utils.fmt(s.balance)}</strong></td>
+          <td><button class="btn btn-sm" onclick="Suppliers.openForm('${s.id}')">👁️</button></td>
+        </tr>`).join('');
+    }
+  }
+};
+
+/* ---------- GST MODULE ---------- */
+const GST = {
+  render(){
+    const period = document.getElementById('gstPeriod').value;
+    const today = new Date();
+    let from, to;
+    if(period==='month'){ from = new Date(today.getFullYear(),today.getMonth(),1); to = today; }
+    else if(period==='quarter'){ const q = Math.floor(today.getMonth()/3)*3; from = new Date(today.getFullYear(),q,1); to = today; }
+    else { from = new Date(today.getFullYear(),0,1); to = today; }
+    const fromStr = from.toISOString().slice(0,10);
+    const toStr = to.toISOString().slice(0,10);
+    const gstRate = Settings.get().gst;
+
+    const sales = Sales.list().filter(s=>s.date.slice(0,10)>=fromStr && s.date.slice(0,10)<=toStr);
+    const pur = Purchases.list().filter(p=>p.date>=fromStr && p.date<=toStr);
+
+    const salesTaxable = sales.reduce((s,x)=>s+x.taxable,0);
+    const salesCgst = salesTaxable * gstRate/2/100;
+    const salesSgst = salesCgst;
+    const purTaxable = pur.reduce((s,p)=>s+p.total,0);
+    const purCgst = purTaxable * gstRate/2/100;
+    const purSgst = purCgst;
+
+    document.getElementById('gstStats').innerHTML = `
+      <div class="stat-card green"><div class="stat-icon green">📤</div><div class="stat-label">Output GST</div><div class="stat-value">${Utils.fmt(salesCgst+salesSgst)}</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue">📥</div><div class="stat-label">Input GST</div><div class="stat-value">${Utils.fmt(purCgst+purSgst)}</div></div>
+      <div class="stat-card red"><div class="stat-icon red">💰</div><div class="stat-label">Net Payable</div><div class="stat-value">${Utils.fmt((salesCgst+salesSgst)-(purCgst+purSgst))}</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple">📊</div><div class="stat-label">Sales Taxable</div><div class="stat-value">${Utils.fmt(salesTaxable)}</div></div>
+    `;
+
+    document.querySelector('#gstOutTable tbody').innerHTML = `
+      <tr><td>ALL</td><td>${Utils.fmt(salesTaxable)}</td><td>${Utils.fmt(salesCgst)}</td><td>${Utils.fmt(salesSgst)}</td><td><strong>${Utils.fmt(salesTaxable+salesCgst+salesSgst)}</strong></td></tr>
+    `;
+    document.querySelector('#gstInTable tbody').innerHTML = `
+      <tr><td>ALL</td><td>${Utils.fmt(purTaxable)}</td><td>${Utils.fmt(purCgst)}</td><td>${Utils.fmt(purSgst)}</td><td><strong>${Utils.fmt(purTaxable+purCgst+purSgst)}</strong></td></tr>
+    `;
+    const net = (salesCgst+salesSgst)-(purCgst+purSgst);
+    document.getElementById('gstNet').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center">
+        <div><div style="font-size:12px;color:var(--text-muted)">CGST Payable</div><div style="font-size:22px;font-weight:800;color:var(--primary)">${Utils.fmt(salesCgst-purCgst)}</div></div>
+        <div><div style="font-size:12px;color:var(--text-muted)">SGST Payable</div><div style="font-size:22px;font-weight:800;color:var(--secondary)">${Utils.fmt(salesSgst-purSgst)}</div></div>
+        <div><div style="font-size:12px;color:var(--text-muted)">Total</div><div style="font-size:22px;font-weight:800;color:${net>0?'var(--pink)':'var(--green)'}">${Utils.fmt(net)}</div></div>
+      </div>
+    `;
+  },
+  export(){
+    const rows = [
+      {Type:'Output',Taxable:Sales.list().reduce((s,x)=>s+x.taxable,0),CGST:0,SGST:0},
+      {Type:'Input',Taxable:Purchases.list().reduce((s,x)=>s+x.total,0),CGST:0,SGST:0}
+    ];
+    Utils.download('gst_report.csv',Utils.toCSV(rows),'text/csv');
+    UI.toast('GST report exported','success');
+  }
+};
+
+/* ---------- PROFIT & LOSS MODULE ---------- */
+const PnL = {
+  render(){
+    const from = document.getElementById('pnlFrom').value || new Date(new Date().getFullYear(),0,1).toISOString().slice(0,10);
+    const to = document.getElementById('pnlTo').value || Utils.today();
+    const sales = Sales.list().filter(s=>s.date.slice(0,10)>=from && s.date.slice(0,10)<=to);
+    const pur = Purchases.list().filter(p=>p.date>=from && p.date<=to);
+    const exp = Expenses.list().filter(e=>e.date>=from && e.date<=to);
+
+    const revenue = sales.reduce((s,x)=>s+x.taxable,0);
+    const otherIncome = 0;
+    const cogs = pur.reduce((s,x)=>s+x.total,0);
+    const grossProfit = revenue - cogs;
+    const opex = exp.reduce((s,x)=>s+x.amount,0);
+    const netProfit = grossProfit - opex;
+    const margin = revenue>0 ? (netProfit/revenue*100).toFixed(2) : 0;
+
+    document.getElementById('pnlReport').innerHTML = `
+      <div class="card">
+        <div style="text-align:center;margin-bottom:20px">
+          <h2>📈 Profit & Loss Statement</h2>
+          <div style="color:var(--text-muted)">${Utils.date(from)} to ${Utils.date(to)}</div>
+        </div>
+        <table style="width:100%;border-collapse:collapse">
+          <tr style="background:var(--grad-success);color:#fff"><td colspan="2" style="padding:12px;font-weight:700">INCOME</td></tr>
+          <tr><td style="padding:10px;border-bottom:1px solid var(--border)">Sales Revenue</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right"><strong>${Utils.fmt(revenue)}</strong></td></tr>
+          <tr><td style="padding:10px;border-bottom:1px solid var(--border)">Other Income</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right">${Utils.fmt(otherIncome)}</td></tr>
+          <tr style="background:var(--surface-2)"><td style="padding:10px;font-weight:700">Total Income</td><td style="padding:10px;text-align:right;font-weight:800;color:var(--green)">${Utils.fmt(revenue+otherIncome)}</td></tr>
+
+          <tr style="background:var(--grad-pink);color:#fff"><td colspan="2" style="padding:12px;font-weight:700">EXPENSES</td></tr>
+          <tr><td style="padding:10px;border-bottom:1px solid var(--border)">Cost of Goods (Purchases)</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right">${Utils.fmt(cogs)}</td></tr>
+          <tr style="background:var(--surface-2)"><td style="padding:10px;font-weight:700">Gross Profit</td><td style="padding:10px;text-align:right;font-weight:800;color:${grossProfit>=0?'var(--green)':'var(--pink)'}">${Utils.fmt(grossProfit)}</td></tr>
+          <tr><td style="padding:10px;border-bottom:1px solid var(--border)">Operating Expenses</td><td style="padding:10px;border-bottom:1px solid var(--border);text-align:right">${Utils.fmt(opex)}</td></tr>
+
+          <tr style="background:${netProfit>=0?'var(--grad-success)':'var(--grad-pink)'};color:#fff"><td style="padding:14px;font-weight:800;font-size:16px">NET PROFIT / (LOSS)</td><td style="padding:14px;text-align:right;font-weight:800;font-size:18px">${Utils.fmt(netProfit)}</td></tr>
+          <tr><td colspan="2" style="padding:10px;text-align:center;color:var(--text-muted);font-size:13px">Profit Margin: <strong>${margin}%</strong></td></tr>
+        </table>
+      </div>
+    `;
+  },
+  print(){ window.print(); }
+};
+
+/* ---------- REPORTS MODULE ---------- */
+const Reports = {
+  show(type){
+    const out = document.getElementById('reportOutput');
+    let html = '';
+    if(type==='daybook'){
+      const entries = Ledger.entries();
+      html = `<div class="card"><div class="card-title mb-2">📖 Day Book</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Ref</th><th>Party</th><th>Debit</th><th>Credit</th></tr></thead><tbody>${entries.map(e=>`<tr><td>${Utils.date(e.date)}</td><td>${e.type}</td><td>${Utils.escape(e.ref)}</td><td>${Utils.escape(e.party)}</td><td>${e.debit?Utils.fmt(e.debit):'-'}</td><td>${e.credit?Utils.fmt(e.credit):'-'}</td></tr>`).join('')}</tbody></table></div></div>`;
+    } else if(type==='stock'){
+      const prods = Products.list();
+      html = `<div class="card"><div class="card-title mb-2">📦 Stock Report</div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Unit</th><th>Status</th></tr></thead><tbody>${prods.map(p=>`<tr><td>${Utils.escape(p.name)}</td><td>${Utils.escape(p.category)}</td><td>${p.stock}</td><td>${p.unit}</td><td>${p.stock<=0?'<span class="badge badge-danger">Out</span>':p.stock<=p.reorder?'<span class="badge badge-warn">Low</span>':'<span class="badge badge-success">OK</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;
+    } else if(type==='stockval'){
+      const prods = Products.list();
+      const total = prods.reduce((s,p)=>s+p.stock*p.cost,0);
+      const saleVal = prods.reduce((s,p)=>s+p.stock*p.price,0);
+      html = `<div class="card"><div class="card-title mb-2">💎 Stock Valuation</div>
+        <div class="stats-grid"><div class="stat-card blue"><div class="stat-icon blue">💎</div><div class="stat-label">Cost Value</div><div class="stat-value">${Utils.fmt(total)}</div></div><div class="stat-card green"><div class="stat-icon green">💰</div><div class="stat-label">Sale Value</div><div class="stat-value">${Utils.fmt(saleVal)}</div></div><div class="stat-card purple"><div class="stat-icon purple">📊</div><div class="stat-label">Potential Profit</div><div class="stat-value">${Utils.fmt(saleVal-total)}</div></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Stock</th><th>Cost</th><th>Price</th><th>Cost Value</th><th>Sale Value</th></tr></thead><tbody>${prods.map(p=>`<tr><td>${Utils.escape(p.name)}</td><td>${p.stock}</td><td>${Utils.fmt(p.cost)}</td><td>${Utils.fmt(p.price)}</td><td>${Utils.fmt(p.stock*p.cost)}</td><td>${Utils.fmt(p.stock*p.price)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    } else if(type==='customer'){
+      const custs = Customers.list().map(c=>({name:c.name,phone:c.phone,city:c.city,purchases:Sales.totalPurchases(c.id),balance:Customers.balance(c.id)}));
+      html = `<div class="card"><div class="card-title mb-2">👥 Customer Report</div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>City</th><th>Total Purchases</th><th>Balance</th></tr></thead><tbody>${custs.map(c=>`<tr><td>${Utils.escape(c.name)}</td><td>${Utils.escape(c.phone||'-')}</td><td>${Utils.escape(c.city||'-')}</td><td>${Utils.fmt(c.purchases)}</td><td>${Utils.fmt(c.balance)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    } else if(type==='supplier'){
+      const sups = Suppliers.list().map(s=>({name:s.name,company:s.company,phone:s.phone,purchases:Purchases.list().filter(p=>p.supplierId===s.id).reduce((a,b)=>a+b.total,0),balance:Suppliers.balance(s.id)}));
+      html = `<div class="card"><div class="card-title mb-2">🚚 Supplier Report</div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Company</th><th>Phone</th><th>Total Purchases</th><th>Balance</th></tr></thead><tbody>${sups.map(s=>`<tr><td>${Utils.escape(s.name)}</td><td>${Utils.escape(s.company||'-')}</td><td>${Utils.escape(s.phone||'-')}</td><td>${Utils.fmt(s.purchases)}</td><td>${Utils.fmt(s.balance)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    } else if(type==='salesman'){
+      const sales = Sales.list();
+      const prodMap = {};
+      sales.forEach(s=>s.items.forEach(it=>{
+        if(!prodMap[it.productId]) prodMap[it.productId] = {name:it.name,qty:0,revenue:0};
+        prodMap[it.productId].qty += it.qty;
+        prodMap[it.productId].revenue += it.qty*it.price;
+      }));
+      const rows = Object.values(prodMap).sort((a,b)=>b.revenue-a.revenue);
+      html = `<div class="card"><div class="card-title mb-2">👔 Sales by Product</div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Qty Sold</th><th>Revenue</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${Utils.escape(r.name)}</td><td>${r.qty}</td><td>${Utils.fmt(r.revenue)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    } else if(type==='category'){
+      const prods = Products.list();
+      const cats = {};
+      prods.forEach(p=>{
+        if(!cats[p.category]) cats[p.category] = {count:0,stock:0,value:0};
+        cats[p.category].count++;
+        cats[p.category].stock += p.stock;
+        cats[p.category].value += p.stock*p.cost;
+      });
+      html = `<div class="card"><div class="card-title mb-2">🎨 Category Report</div><div class="table-wrap"><table><thead><tr><th>Category</th><th>Products</th><th>Total Stock</th><th>Value</th></tr></thead><tbody>${Object.entries(cats).map(([c,d])=>`<tr><td>${Utils.escape(c)}</td><td>${d.count}</td><td>${d.stock}</td><td>${Utils.fmt(d.value)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    } else if(type==='expenserep'){
+      const exp = Expenses.list();
+      const cats = {};
+      exp.forEach(e=>{ cats[e.category] = (cats[e.category]||0)+e.amount; });
+      const total = exp.reduce((s,x)=>s+x.amount,0);
+      html = `<div class="card"><div class="card-title mb-2">💸 Expense Report</div>
+        <div class="stats-grid"><div class="stat-card pink"><div class="stat-icon pink">💸</div><div class="stat-label">Total</div><div class="stat-value">${Utils.fmt(total)}</div></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Category</th><th>Amount</th><th>%</th></tr></thead><tbody>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,a])=>`<tr><td>${Utils.escape(c)}</td><td>${Utils.fmt(a)}</td><td>${(a/total*100).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></div>`;
+    } else if(type==='ageing'){
+      const today = new Date();
+      const custs = Customers.list().map(c=>{
+        const bal = Customers.balance(c.id);
+        if(bal<=0) return null;
+        const sales = Sales.list().filter(s=>s.customerId===c.id && s.total-(s.paid||0)>0);
+        let oldest = 0;
+        sales.forEach(s=>{ const days = Math.floor((today-new Date(s.date))/86400000); if(days>oldest) oldest = days; });
+        return {name:c.name,balance:bal,ageing:oldest};
+      }).filter(Boolean);
+      html = `<div class="card"><div class="card-title mb-2">⏰ Ageing Analysis</div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Balance</th><th>Oldest (days)</th><th>Bucket</th></tr></thead><tbody>${custs.map(c=>`<tr><td>${Utils.escape(c.name)}</td><td>${Utils.fmt(c.balance)}</td><td>${c.ageing}</td><td>${c.ageing<30?'<span class="badge badge-success">Current</span>':c.ageing<60?'<span class="badge badge-warn">30-60</span>':c.ageing<90?'<span class="badge badge-warn">60-90</span>':'<span class="badge badge-danger">90+</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;
+    }
+    out.innerHTML = html;
+  }
+};
+
+/* ---------- DASHBOARD MODULE ---------- */
+const Dashboard = {
+  render(){
+    const sales = Sales.list();
+    const today = Utils.today();
+    const thisMonth = today.slice(0,7);
+    const todaySales = sales.filter(s=>s.date.slice(0,10)===today).reduce((s,x)=>s+x.total,0);
+    const monthSales = sales.filter(s=>s.date.slice(0,7)===thisMonth).reduce((s,x)=>s+x.total,0);
+    const prods = Products.list();
+    const low = prods.filter(p=>p.stock<=p.reorder && p.stock>0).length;
+    const custs = Customers.list().length;
+    const pending = sales.reduce((s,x)=>s+(x.total-(x.paid||0)),0);
+
+    document.getElementById('dashStats').innerHTML = `
+      <div class="stat-card red"><div class="stat-icon red">💰</div><div class="stat-label">Today's Sales</div><div class="stat-value">${Utils.fmt(todaySales)}</div><div class="stat-change up">📊 Live</div></div>
+      <div class="stat-card blue"><div class="stat-icon blue">📅</div><div class="stat-label">This Month</div><div class="stat-value">${Utils.fmt(monthSales)}</div></div>
+      <div class="stat-card green"><div class="stat-icon green">📦</div><div class="stat-label">Products</div><div class="stat-value">${prods.length}</div></div>
+      <div class="stat-card yellow"><div class="stat-icon yellow">⚠️</div><div class="stat-label">Low Stock</div><div class="stat-value">${low}</div></div>
+      <div class="stat-card purple"><div class="stat-icon purple">👥</div><div class="stat-label">Customers</div><div class="stat-value">${custs}</div></div>
+      <div class="stat-card pink"><div class="stat-icon pink">⏰</div><div class="stat-label">Pending</div><div class="stat-value">${Utils.fmt(pending)}</div></div>
+    `;
+
+    // sales chart (last 7 days)
+    const days = [];
+    for(let i=6;i>=0;i--){
+      const d = new Date(); d.setDate(d.getDate()-i);
+      const ds = d.toISOString().slice(0,10);
+      const total = sales.filter(s=>s.date.slice(0,10)===ds).reduce((s,x)=>s+x.total,0);
+      days.push({label:d.toLocaleDateString('en-IN',{weekday:'short'}),total});
+    }
+    const max = Math.max(...days.map(d=>d.total),1);
+    document.getElementById('salesChart').innerHTML = days.map(d=>`
+      <div class="chart-bar" style="height:${(d.total/max*100)||5}%">
+        <div class="val">${Utils.fmt(d.total)}</div>
+        <div class="lbl">${d.label}</div>
+      </div>`).join('');
+
+    // top products
+    const prodMap = {};
+    sales.forEach(s=>s.items.forEach(it=>{
+      prodMap[it.productId] = (prodMap[it.productId]||0) + it.qty;
+    }));
+    const top = Object.entries(prodMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const topEl = document.getElementById('topProducts');
+    if(!top.length){ topEl.innerHTML = '<div class="empty"><i>🏆</i><h3>No sales yet</h3></div>'; }
+    else {
+      const maxQty = top[0][1];
+      topEl.innerHTML = top.map(([id,qty])=>{
+        const p = prods.find(x=>x.id===id);
+        return `<div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px"><strong>${Utils.escape(p?.name||'Unknown')}</strong><span>${qty} sold</span></div>
+          <div style="height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden"><div style="height:100%;width:${qty/maxQty*100}%;background:var(--grad-primary);border-radius:4px"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    // recent activity
+    const recent = Activity.list().slice(0,6);
+    const iconMap = {sale:'💰',purchase:'📥',expense:'💸',customer:'👤',product:'🎨',settings:'⚙️',info:'ℹ️'};
+    const colorMap = {sale:'var(--grad-success)',purchase:'var(--grad-secondary)',expense:'var(--grad-pink)',customer:'var(--grad-accent)',product:'var(--grad-primary)',settings:'var(--grad-warn)',info:'var(--grad-secondary)'};
+    document.getElementById('recentActivity').innerHTML = recent.length ? recent.map(a=>`
+      <div class="activity-item">
+        <div class="activity-icon" style="background:${colorMap[a.type]||colorMap.info}">${iconMap[a.type]||'ℹ️'}</div>
+        <div class="activity-text">
+          <div>${Utils.escape(a.msg)}</div>
+          <div class="activity-time">${Utils.dateTime(a.time)}</div>
+        </div>
+      </div>`).join('') : '<div class="empty"><i>📜</i><h3>No activity</h3></div>';
+
+    // low stock
+    const lowList = prods.filter(p=>p.stock<=p.reorder).slice(0,5);
+    document.getElementById('lowStockList').innerHTML = lowList.length ? lowList.map(p=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:var(--surface-2);margin-bottom:6px">
+        <div><div style="font-weight:600;font-size:13px">${Utils.escape(p.name)}</div><div style="font-size:11px;color:var(--text-muted)">${Utils.escape(p.category)}</div></div>
+        <span class="badge ${p.stock<=0?'badge-danger':'badge-warn'}">${p.stock} ${p.unit}</span>
+      </div>`).join('') : '<div class="empty"><i>✅</i><h3>All stocked up!</h3></div>';
+
+    // pending payments
+    const pendingSales = sales.filter(s=>s.total-(s.paid||0)>0).slice(0,5);
+    document.getElementById('pendingPayments').innerHTML = pendingSales.length ? pendingSales.map(s=>{
+      const c = Customers.list().find(x=>x.id===s.customerId);
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:var(--surface-2);margin-bottom:6px">
+        <div><div style="font-weight:600;font-size:13px">${Utils.escape(c?.name||'Walk-in')}</div><div style="font-size:11px;color:var(--text-muted)">${Utils.escape(s.invoiceNo)} · ${Utils.date(s.date)}</div></div>
+        <strong style="color:var(--pink)">${Utils.fmt(s.total-(s.paid||0))}</strong>
+      </div>`;
+    }).join('') : '<div class="empty"><i>✅</i><h3>No pending payments</h3></div>';
+
+    document.getElementById('dashDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  }
+};
+
+/* ---------- CALCULATOR MODULE ---------- */
+const Calc = {
+  expr:'',
+  press(v){ this.expr += v; document.getElementById('calcDisplay').textContent = this.expr; },
+  clear(){ this.expr=''; document.getElementById('calcDisplay').textContent='0'; },
+  back(){ this.expr = this.expr.slice(0,-1); document.getElementById('calcDisplay').textContent = this.expr||'0'; },
+  equals(){
+    try{
+      const r = Function('"use strict";return ('+this.expr+')')();
+      document.getElementById('calcDisplay').textContent = r;
+      this.expr = String(r);
+    }catch(e){ document.getElementById('calcDisplay').textContent = 'Error'; this.expr=''; }
+  },
+  paint(){
+    const area = Utils.num(document.getElementById('paintArea').value);
+    const coats = Utils.num(document.getElementById('paintCoats').value);
+    const cov = Utils.num(document.getElementById('paintCoverage').value)||120;
+    if(!area){ UI.toast('Enter area','warn'); return; }
+    const litres = (area * coats) / cov;
+    const result = `
+      <div class="card" style="background:var(--grad-primary);color:#fff">
+        <div style="font-size:14px">Paint Required</div>
+        <div style="font-size:36px;font-weight:800">${litres.toFixed(2)} Litres</div>
+        <div style="font-size:12px;opacity:.9">For ${area} sq.ft × ${coats} coats @ ${cov} sq.ft/L</div>
+      </div>`;
+    document.getElementById('paintResult').innerHTML = result;
+  }
+};
+
+/* ---------- CALENDAR MODULE ---------- */
+const Calendar = {
+  current: new Date(),
+  events(){ return DB.get('events',[]); },
+  save(l){ DB.set('events',l); },
+  prev(){ this.current.setMonth(this.current.getMonth()-1); this.render(); },
+  next(){ this.current.setMonth(this.current.getMonth()+1); this.render(); },
+  addEvent(){
+    UI.openModal('Add Event',`
+      <div class="form-group mb-1"><label>Title *</label><input class="form-control" id="evTitle"></div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1"><label>Date</label><input type="date" class="form-control" id="evDate" value="${Utils.today()}"></div>
+        <div class="form-group" style="flex:1"><label>Time</label><input type="time" class="form-control" id="evTime"></div>
+      </div>
+      <div class="form-group mt-1"><label>Notes</label><textarea class="form-control" id="evNotes"></textarea></div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="Calendar.submitEvent()">💾 Save</button>
+    `);
+  },
+  submitEvent(){
+    const title = document.getElementById('evTitle').value.trim();
+    if(!title){ UI.toast('Title required','error'); return; }
+    const list = this.events();
+    list.push({
+      id:Utils.uid(),
+      title,
+      date:document.getElementById('evDate').value,
+      time:document.getElementById('evTime').value,
+      notes:document.getElementById('evNotes').value
+    });
+    this.save(list);
+    UI.closeModal();
+    UI.toast('Event added','success');
+    Activity.log(`Added event: ${title}`,'info');
+    this.render();
+  },
+  deleteEvent(id){
+    if(!Utils.confirm('Delete event?')) return;
+    this.save(this.events().filter(e=>e.id!==id));
+    this.render();
+  },
+  render(){
+    const y = this.current.getFullYear();
+    const m = this.current.getMonth();
+    document.getElementById('calMonth').textContent = this.current.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+    const first = new Date(y,m,1);
+    const last = new Date(y,m+1,0);
+    const startDay = first.getDay();
+    const daysInMonth = last.getDate();
+    const prevLast = new Date(y,m,0).getDate();
+    const events = this.events();
+    const today = Utils.today();
+
+    let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-name">${d}</div>`).join('');
+    for(let i=startDay-1;i>=0;i--) html += `<div class="cal-day other-month">${prevLast-i}</div>`;
+    for(let d=1;d<=daysInMonth;d++){
+      const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const has = events.some(e=>e.date===ds);
+      const isToday = ds===today;
+      html += `<div class="cal-day ${isToday?'today':''} ${has?'has-event':''}" onclick="Calendar.dayClick('${ds}')">${d}</div>`;
+    }
+    const total = startDay + daysInMonth;
+    const rem = (7 - total%7)%7;
+    for(let i=1;i<=rem;i++) html += `<div class="cal-day other-month">${i}</div>`;
+    document.getElementById('calGrid').innerHTML = html;
+
+    // event list
+    const upcoming = events.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+    document.getElementById('eventList').innerHTML = upcoming.length ? upcoming.slice(0,10).map(e=>`
+      <div style="padding:10px;background:var(--surface-2);border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:600">${Utils.escape(e.title)}</div>
+          <div style="font-size:12px;color:var(--text-muted)">📅 ${Utils.date(e.date)} ${e.time?'· 🕐 '+e.time:''}</div>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="Calendar.deleteEvent('${e.id}')">🗑️</button>
+      </div>`).join('') : '<div class="empty"><i>📅</i><h3>No upcoming events</h3></div>';
+  },
+  dayClick(ds){
+    const evs = this.events().filter(e=>e.date===ds);
+    if(evs.length){
+      UI.openModal('Events on '+Utils.date(ds), evs.map(e=>`
+        <div style="padding:10px;background:var(--surface-2);border-radius:10px;margin-bottom:8px">
+          <div style="font-weight:600">${Utils.escape(e.title)}</div>
+          <div style="font-size:12px;color:var(--text-muted)">${e.time||''} · ${Utils.escape(e.notes||'')}</div>
+        </div>`).join(''), `<button class="btn" onclick="UI.closeModal()">Close</button>`);
+    } else {
+      UI.toast('No events on '+Utils.date(ds),'info');
+    }
+  }
+};
+
+/* ---------- BARCODE / QR MODULE ---------- */
+const Barcode = {
+  render(){
+    const sel = document.getElementById('codeProduct');
+    sel.innerHTML = '<option value="">-- Select --</option>' +
+      Products.list().map(p=>`<option value="${p.id}">${Utils.escape(p.name)} (${Utils.escape(p.sku||p.id)})</option>`).join('');
+  },
+  selectProduct(){
+    const id = document.getElementById('codeProduct').value;
+    if(!id) return;
+    const p = Products.list().find(x=>x.id===id);
+    document.getElementById('codeText').value = p.barcode || p.sku || p.name;
+  },
+  generate(){
+    const type = document.getElementById('codeType').value;
+    const text = document.getElementById('codeText').value.trim();
+    if(!text){ UI.toast('Enter content','warn'); return; }
+    const el = document.getElementById('codePreview');
+    if(type==='barcode'){
+      // Simple CSS barcode (CODE128-like visual)
+      const bars = text.split('').map(c=>{
+        const code = c.charCodeAt(0);
+        return [code%3+1, code%2+1, code%4+1, code%2+1, code%3+1].map(w=>`<div style="display:inline-block;width:${w}px;height:80px;background:#000;margin-right:1px"></div><div style="display:inline-block;width:${(code%2)+1}px;height:80px"></div>`).join('');
+      }).join('');
+      el.innerHTML = `<div style="background:#fff;padding:20px;border-radius:12px;text-align:center">
+        <div style="display:inline-block">${bars}</div>
+        <div style="margin-top:10px;font-family:monospace;font-weight:700;letter-spacing:2px">${Utils.escape(text)}</div>
+      </div>`;
+    } else {
+      // Simple QR-like pattern (visual representation)
+      const size = 21;
+      const matrix = [];
+      let seed = 0;
+      for(let i=0;i<text.length;i++) seed += text.charCodeAt(i);
+      for(let y=0;y<size;y++){
+        matrix[y] = [];
+        for(let x=0;x<size;x++){
+          // finder patterns
+          const inFinder = (x<7&&y<7)||(x>=size-7&&y<7)||(x<7&&y>=size-7);
+          if(inFinder){
+            const fx = x<7?x:(x>=size-7?x-(size-7):x);
+            const fy = y<7?y:(y>=size-7?y-(size-7):y);
+            const border = fx===0||fx===6||fy===0||fy===6;
+            const inner = fx>=2&&fx<=4&&fy>=2&&fy<=4;
+            matrix[y][x] = border||inner ? 1 : 0;
+          } else {
+            seed = (seed*9301+49297)%233280;
+            matrix[y][x] = (seed/text.charCodeAt(Math.max(0,(x+y)%text.length)))%2<1?1:0;
+          }
+        }
+      }
+      const cell = 8;
+      let svg = `<svg width="${size*cell}" height="${size*cell}" xmlns="http://www.w3.org/2000/svg">`;
+      svg += `<rect width="100%" height="100%" fill="#fff"/>`;
+      for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(matrix[y][x]) svg += `<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}" fill="#000"/>`;
+      svg += `</svg>`;
+      el.innerHTML = `<div style="background:#fff;padding:20px;border-radius:12px;text-align:center">
+        ${svg}
+        <div style="margin-top:10px;font-family:monospace;font-weight:700;font-size:12px">${Utils.escape(text)}</div>
+      </div>`;
+    }
+  },
+  print(){
+    const el = document.getElementById('codePreview');
+    if(!el.innerHTML.trim()){ UI.toast('Generate first','warn'); return; }
+    const w = window.open('','','width=400,height=400');
+    w.document.write(`<html><head><title>Label</title></head><body style="text-align:center;padding:20px">${el.innerHTML}</body></html>`);
+    w.document.close();
+    setTimeout(()=>w.print(),300);
+  }
+};
+
+/* ---------- REMINDERS MODULE ---------- */
+const Reminders = {
+  list(){ return DB.get('reminders',[]); },
+  save(l){ DB.set('reminders',l); },
+  openForm(){
+    UI.openModal('Add Reminder',`
+      <div class="form-group mb-1"><label>Title *</label><input class="form-control" id="rTitle"></div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1"><label>Date</label><input type="date" class="form-control" id="rDate" value="${Utils.today()}"></div>
+        <div class="form-group" style="flex:1"><label>Priority</label>
+          <select class="form-control" id="rPri"><option>Low</option><option selected>Medium</option><option>High</option></select>
+        </div>
+      </div>
+      <div class="form-group mt-1"><label>Notes</label><textarea class="form-control" id="rNotes"></textarea></div>
+    `,`
+      <button class="btn" onclick="UI.closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="Reminders.submit()">💾 Save</button>
+    `);
+  },
+  submit(){
+    const title = document.getElementById('rTitle').value.trim();
+    if(!title){ UI.toast('Title required','error'); return; }
+    const list = this.list();
+    list.push({
+      id:Utils.uid(),
+      title,
+      date:document.getElementById('rDate').value,
+      priority:document.getElementById('rPri').value,
+      notes:document.getElementById('rNotes').value,
+      done:false
+    });
+    this.save(list);
+    UI.closeModal();
+    UI.toast('Reminder added','success');
+    this.render();
+  },
+  toggle(id){
+    const list = this.list();
+    const r = list.find(x=>x.id===id);
+    if(r){ r.done = !r.done; this.save(list); this.render(); }
+  },
+  delete(id){
+    if(!Utils.confirm('Delete reminder?')) return;
+    this.save(this.list().filter(x=>x.id!==id));
+    this.render();
+  },
+  render(){
+    const list = this.list().sort((a,b)=>a.date.localeCompare(b.date));
+    const el = document.getElementById('reminderGrid');
+    if(!list.length){ el.innerHTML = '<div class="empty"><i>🔔</i><h3>No reminders</h3></div>'; return; }
+    const priColor = {Low:'var(--grad-success)',Medium:'var(--grad-warn)',High:'var(--grad-pink)'};
+    el.innerHTML = list.map(r=>`
+      <div class="card" style="border-left:4px solid ${r.done?'var(--green)':priColor[r.priority]};${r.done?'opacity:.6':''}">
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+          <div style="flex:1">
+            <div style="font-weight:700;font-size:15px;${r.done?'text-decoration:line-through':''}">${Utils.escape(r.title)}</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px">📅 ${Utils.date(r.date)} · <span class="badge badge-purple">${r.priority}</span></div>
+            ${r.notes?`<div style="font-size:13px;margin-top:6px;color:var(--text-muted)">${Utils.escape(r.notes)}</div>`:''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <button class="btn btn-sm ${r.done?'btn-warn':'btn-success'}" onclick="Reminders.toggle('${r.id}')">${r.done?'↺':'✓'}</button>
+            <button class="btn btn-sm btn-danger" onclick="Reminders.delete('${r.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+};
+
+/* ---------- BACKUP MODULE ---------- */
+const Backup = {
+  render(){
+    const last = DB.get('lastBackup');
+    document.getElementById('lastBackup').textContent = last ? Utils.dateTime(last) : 'Never';
+    const data = DB.all();
+    const size = JSON.stringify(data).length;
+    document.getElementById('storageInfo').innerHTML = `
+      <div style="font-size:14px">
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span>📦 Data Size</span><strong>${(size/1024).toFixed(2)} KB</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span>🎨 Products</span><strong>${Products.list().length}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span>👥 Customers</span><strong>${Customers.list().length}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span>🚚 Suppliers</span><strong>${Suppliers.list().length}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span>📤 Sales</span><strong>${Sales.list().length}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0"><span>📥 Purchases</span><strong>${Purchases.list().length}</strong></div>
+      </div>
+    `;
+  },
+  download(){
+    const data = DB.all();
+    data._exported = Utils.now();
+    data._version = '1.0';
+    Utils.download('colorcraft_backup_'+Utils.today()+'.json', JSON.stringify(data,null,2));
+    DB.set('lastBackup',Utils.now());
+    UI.toast('Backup downloaded','success');
+    Activity.log('Backup downloaded','info');
+    this.render();
+  },
+  restore(){
+    const file = document.getElementById('restoreFile').files[0];
+    if(!file){ UI.toast('Select a file','warn'); return; }
+    if(!Utils.confirm('This will replace all current data. Continue?')) return;
+    const reader = new FileReader();
+    reader.onload = e=>{
+      try{
+        const data = JSON.parse(e.target.result);
+        DB.clear();
+        Object.keys(data).forEach(k=>{ if(!k.startsWith('_')) DB.set(k,data[k]); });
+        UI.toast('Data restored successfully','success');
+        Activity.log('Data restored from backup','info');
+        setTimeout(()=>location.reload(),1000);
+      }catch(err){ UI.toast('Invalid backup file','error'); }
+    };
+    reader.readAsText(file);
+  },
+  reset(){
+    if(!Utils.confirm('⚠️ DELETE ALL DATA? This cannot be undone!')) return;
+    if(!Utils.confirm('Are you absolutely sure?')) return;
+    DB.clear();
+    UI.toast('All data cleared','success');
+    setTimeout(()=>location.reload(),1000);
+  }
+};
+
+/* ---------- SEARCH MODULE ---------- */
+const Search = {
+  run(q){
+    q = q.toLowerCase();
+    if(!q) return;
+    const results = [];
+    Products.list().forEach(p=>{
+      if(p.name.toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q))
+        results.push({type:'Product',name:p.name,action:`Products.openForm('${p.id}')`});
+    });
+    Customers.list().forEach(c=>{
+      if(c.name.toLowerCase().includes(q)||(c.phone||'').includes(q))
+        results.push({type:'Customer',name:c.name,action:`Customers.openForm('${c.id}')`});
+    });
+    Suppliers.list().forEach(s=>{
+      if(s.name.toLowerCase().includes(q)||(s.company||'').toLowerCase().includes(q))
+        results.push({type:'Supplier',name:s.name,action:`Suppliers.openForm('${s.id}')`});
+    });
+    Sales.list().forEach(s=>{
+      if(s.invoiceNo.toLowerCase().includes(q))
+        results.push({type:'Invoice',name:s.invoiceNo,action:`Sales.view('${s.id}')`});
+    });
+    if(!results.length){ UI.toast('No results found','info'); return; }
+    UI.openModal('Search Results ('+results.length+')',
+      results.slice(0,20).map(r=>`
+        <div style="padding:10px;background:var(--surface-2);border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="UI.closeModal();${r.action}">
+          <div><span class="badge badge-info">${r.type}</span> <strong style="margin-left:6px">${Utils.escape(r.name)}</strong></div>
+          <span>→</span>
+        </div>`).join(''),
+      `<button class="btn" onclick="UI.closeModal()">Close</button>`);
+  }
+};
+
+/* ---------- SEED DATA ---------- */
+const Seed = {
+  run(){
+    if(DB.get('seeded')) return;
+    // Sample products
+    const products = [
+      {id:Utils.uid(),name:'Asian Paints Royale Emulsion',brand:'Asian Paints',category:'Emulsion',sku:'AP-ROY-01',unit:'Litre',size:'1L',cost:280,price:380,stock:45,reorder:10,gst:18,color:'#e8d5b7',shade:'Ivory Cream'},
+      {id:Utils.uid(),name:'Berger Silk Glamor',brand:'Berger',category:'Emulsion',sku:'BG-SILK-01',unit:'Litre',size:'4L',cost:1200,price:1650,stock:22,reorder:8,gst:18,color:'#a8d8ea',shade:'Sky Blue'},
+      {id:Utils.uid(),name:'Nerolac Excel Total',brand:'Nerolac',category:'Emulsion',sku:'NK-EXC-01',unit:'Litre',size:'1L',cost:220,price:310,stock:38,reorder:10,gst:18,color:'#f4a261',shade:'Peach'},
+      {id:Utils.uid(),name:'Asian Paints Apex Ultima',brand:'Asian Paints',category:'Enamel',sku:'AP-APX-01',unit:'Litre',size:'4L',cost:950,price:1350,stock:15,reorder:5,gst:18,color:'#2a9d8f',shade:'Forest Green'},
+      {id:Utils.uid(),name:'Dulux Weathershield',brand:'Dulux',category:'Enamel',sku:'DL-WS-01',unit:'Litre',size:'1L',cost:320,price:450,stock:28,reorder:10,gst:18,color:'#264653',shade:'Deep Teal'},
+      {id:Utils.uid(),name:'Primer Universal',brand:'Asian Paints',category:'Primer',sku:'AP-PRI-01',unit:'Litre',size:'4L',cost:600,price:850,stock:32,reorder:10,gst:18,color:'#f1faee',shade:'White'},
+      {id:Utils.uid(),name:'Wall Putty',brand:'Birla White',category:'Putty',sku:'BW-PUT-01',unit:'Kg',size:'20Kg',cost:450,price:620,stock:50,reorder:15,gst:18,color:'#fefae0',shade:'Off White'},
+      {id:Utils.uid(),name:'Waterproof Coat',brand:'Dr. Fixit',category:'Waterproof',sku:'DF-WP-01',unit:'Litre',size:'5L',cost:1500,price:2100,stock:8,reorder:5,gst:18,color:'#457b9d',shade:'Ocean Blue'},
+      {id:Utils.uid(),name:'Distemper Acrylic',brand:'Nerolac',category:'Distemper',sku:'NK-DIS-01',unit:'Kg',size:'10Kg',cost:650,price:900,stock:18,reorder:8,gst:18,color:'#ffd166',shade:'Sunshine'},
+      {id:Utils.uid(),name:'Enamel Gloss Red',brand:'Asian Paints',category:'Enamel',sku:'AP-ENM-R',unit:'Litre',size:'1L',cost:280,price:400,stock:5,reorder:8,gst:18,color:'#ef476f',shade:'Ruby Red'},
+      {id:Utils.uid(),name:'Wood Finish Polish',brand:'Berger',category:'Other',sku:'BG-WD-01',unit:'Litre',size:'1L',cost:350,price:490,stock:12,reorder:5,gst:18,color:'#bc6c25',shade:'Walnut'},
+      {id:Utils.uid(),name:'Paint Brush Set',brand:'Hamilton',category:'Tools',sku:'HM-BR-01',unit:'Piece',size:'Set of 3',cost:180,price:280,stock:40,reorder:10,gst:18,color:'#606c38',shade:'Green'}
+    ];
+    DB.set('products',products);
+
+    // Sample shades
+    const shades = [
+      {id:Utils.uid(),code:'RL001',name:'Royal Lavender',color:'#b19cd9',family:'Purple'},
+      {id:Utils.uid(),code:'SB002',name:'Sky Blue',color:'#87ceeb',family:'Blue'},
+      {id:Utils.uid(),code:'MG003',name:'Mint Green',color:'#98ff98',family:'Green'},
+      {id:Utils.uid(),code:'SN004',name:'Sunset Orange',color:'#ff9a3c',family:'Orange'},
+      {id:Utils.uid(),code:'RB005',name:'Ruby Red',color:'#e0115f',family:'Red'},
+      {id:Utils.uid(),code:'SD006',name:'Sand Dune',color:'#edc9af',family:'Beige'},
+      {id:Utils.uid(),code:'MY007',name:'Mustard Yellow',color:'#ffdb58',family:'Yellow'},
+      {id:Utils.uid(),code:'PG008',name:'Piglet Pink',color:'#ffc0cb',family:'Pink'}
+    ];
+    DB.set('shades',shades);
+
+    // Sample tint formulas
+    const tints = [
+      {id:Utils.uid(),name:'Pastel Pink',baseColor:'#ffffff',targetColor:'#ffd1dc',ingredients:[{name:'Red Oxide',ml:2},{name:'White Base',ml:1}]},
+      {id:Utils.uid(),name:'Ocean Blue',baseColor:'#ffffff',targetColor:'#4682b4',ingredients:[{name:'Blue',ml:8},{name:'Green',ml:2}]},
+      {id:Utils.uid(),name:'Sage Green',baseColor:'#ffffff',targetColor:'#9caf88',ingredients:[{name:'Green',ml:5},{name:'Yellow',ml:2},{name:'Black',ml:0.5}]}
+    ];
+    DB.set('tints',tints);
+
+    // Sample customers
+    const customers = [
+      {id:Utils.uid(),name:'Rajesh Kumar',phone:'+91 98765 43210',email:'rajesh@example.com',city:'Mumbai',address:'123 MG Road',opening:0},
+      {id:Utils.uid(),name:'Priya Sharma',phone:'+91 98765 11111',email:'priya@example.com',city:'Delhi',address:'45 Connaught Place',opening:500},
+      {id:Utils.uid(),name:'Amit Patel',phone:'+91 98765 22222',email:'amit@example.com',city:'Ahmedabad',address:'78 SG Highway',opening:0}
+    ];
+    DB.set('customers',customers);
+
+    // Sample suppliers
+    const suppliers = [
+      {id:Utils.uid(),name:'Asian Paints Distributor',company:'AP South Ltd',phone:'+91 98200 00001',email:'supply@ap.com',city:'Mumbai',opening:0},
+      {id:Utils.uid(),name:'Berger Paints Agency',company:'Berger India',phone:'+91 98200 00002',email:'supply@berger.com',city:'Kolkata',opening:0}
+    ];
+    DB.set('suppliers',suppliers);
+
+    // Sample employees
+    const employees = [
+      {id:Utils.uid(),name:'Suresh Verma',role:'Sales',phone:'+91 98765 33333',salary:18000,joinDate:'2024-01-15'},
+      {id:Utils.uid(),name:'Meena Iyer',role:'Accountant',phone:'+91 98765 44444',salary:25000,joinDate:'2023-06-01'}
+    ];
+    DB.set('employees',employees);
+
+    DB.set('seeded',true);
+    Activity.log('Sample data loaded','info');
+  }
+};
+
+/* ---------- INITIALIZATION ---------- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  // Seed demo data
+  Seed.run();
+
+  // Apply theme
+  Settings.applyTheme();
+
+  // Navigation
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.addEventListener('click', ()=> UI.go(n.dataset.page));
+  });
+
+  // Sidebar toggle
+  document.getElementById('toggleSidebar').addEventListener('click', ()=>{
+    const sb = document.getElementById('sidebar');
+    if(window.innerWidth<900) sb.classList.toggle('mobile-open');
+    else sb.classList.toggle('collapsed');
+  });
+
+  // Theme toggle
+  document.getElementById('themeToggle').addEventListener('click', ()=>{
+    const s = Settings.get();
+    s.theme = s.theme==='dark'?'light':'dark';
+    DB.set('settings',s);
+    Settings.applyTheme();
+  });
+
+  // Notifications
+  document.getElementById('notifBtn').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    document.getElementById('notifPanel').classList.toggle('show');
+  });
+  document.addEventListener('click', (e)=>{
+    if(!e.target.closest('#notifPanel') && !e.target.closest('#notifBtn'))
+      document.getElementById('notifPanel').classList.remove('show');
+  });
+
+  // Global search
+  document.getElementById('globalSearch').addEventListener('keypress', (e)=>{
+    if(e.key==='Enter') Search.run(e.target.value);
+  });
+
+  // Modal close on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+    if(e.target.id==='modalOverlay') UI.closeModal();
+  });
+
+  // ESC to close modal
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='Escape') UI.closeModal();
+  });
+
+  // Initial renders
+  Notif.render();
+  Activity.render();
+  Dashboard.render();
+
+  // Welcome notification on first run
+  if(!DB.get('welcomed')){
+    setTimeout(()=>{
+      Notif.push('Welcome to ColorCraft! 🎨','Your paint shop ERP is ready. Sample data has been loaded.', 'info');
+      DB.set('welcomed',true);
+    },500);
+  }
+
+  // Check low stock alerts
+  setInterval(()=>{
+    const low = Products.list().filter(p=>p.stock<=p.reorder && p.stock>0);
+    if(low.length && !DB.get('lowStockAlerted_'+Utils.today())){
+      Notif.push('Low Stock Alert ⚠️', `${low.length} products running low`, 'warn');
+      DB.set('lowStockAlerted_'+Utils.today(),true);
+    }
+  }, 60000);
+
+  Activity.log('ColorCraft ERP started','info');
+});
+</script>
+</body>
+</html>
